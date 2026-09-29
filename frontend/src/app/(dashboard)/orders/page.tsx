@@ -153,8 +153,8 @@ export default function OrdersPage() {
         toast.success("Pedido faturado com sucesso!")
         await refetch()
       }
-    } catch {
-      toast.error("Erro ao faturar pedido")
+    } catch (err) {
+      toast.error((err as { message?: string })?.message || "Erro ao faturar pedido")
     }
   }
 
