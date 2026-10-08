@@ -1,6 +1,6 @@
 # Runbook de produção: backend Moday
 
-Servidor: Oracle Cloud `ubuntu@163.176.233.174`. Domínio: `rest.albatec.com.br`. Change de origem: [`correcao-erros-producao-backend`](../../openspec/changes/correcao-erros-producao-backend/proposal.md).
+Servidor: Oracle Cloud `ubuntu@163.176.233.174`. Domínio: `rest.albatec.com.br`. Change de origem: [`correcao-erros-producao-backend`](../../openspec/changes/archive/2026-10-08-correcao-erros-producao-backend/proposal.md).
 
 ## Diretório ativo e regra de ouro
 

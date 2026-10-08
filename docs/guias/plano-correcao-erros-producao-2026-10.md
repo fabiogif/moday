@@ -76,4 +76,4 @@ Runbook em `moday/docs/` cobrindo: diretório ativo (`/home/ubuntu/apps/moday-ba
 
 ---
 
-**Execução:** este plano virou o change OpenSpec [`correcao-erros-producao-backend`](../../openspec/changes/correcao-erros-producao-backend/proposal.md). A operação do dia a dia está em [`runbook-producao-backend.md`](runbook-producao-backend.md).
+**Execução:** este plano virou o change OpenSpec [`correcao-erros-producao-backend`](../../openspec/changes/archive/2026-10-08-correcao-erros-producao-backend/proposal.md). A operação do dia a dia está em [`runbook-producao-backend.md`](runbook-producao-backend.md).
