@@ -29,15 +29,15 @@
 
 ## 6. Configuração do servidor
 
-- [ ] 6.1 `.env` do backend (`/home/ubuntu/apps/moday-backend/.env`, backup antes): manter `REVERB_APP_ID/KEY/SECRET` existentes e definir `REVERB_HOST=reverb`, `REVERB_PORT=8080`, `REVERB_SCHEME=http`. `.env.production` do frontend (`/home/ubuntu/apps/moday-frontend`, backup antes): `NEXT_PUBLIC_REVERB_APP_KEY` igual ao backend, host `rest.albatec.com.br`, porta 443, `https`. Verificar: as chaves batem (comparação sem imprimir o valor).
-- [ ] 6.2 Nginx do host (`/etc/nginx/sites-enabled/rest.albatec.com.br`, backup antes): bloco `location ~ ^/apps?/` → `127.0.0.1:8082` com Upgrade/Connection e `proxy_read_timeout 3600s`. Verificar: `nginx -t` ok, reload, e `curl https://rest.albatec.com.br/api/health` = 200.
+- [x] 6.1 `.env` do backend (`/home/ubuntu/apps/moday-backend/.env`, backup antes): manter `REVERB_APP_ID/KEY/SECRET` existentes e definir `REVERB_HOST=reverb`, `REVERB_PORT=8080`, `REVERB_SCHEME=http`. `.env.production` do frontend (`/home/ubuntu/apps/moday-frontend`, backup antes): `NEXT_PUBLIC_REVERB_APP_KEY` igual ao backend, host `rest.albatec.com.br`, porta 443, `https`. Verificar: as chaves batem (comparação sem imprimir o valor).
+- [x] 6.2 Nginx do host (`/etc/nginx/sites-enabled/rest.albatec.com.br`, backup antes): bloco `location ~ ^/apps?/` → `127.0.0.1:8082` com Upgrade/Connection e `proxy_read_timeout 3600s`. Verificar: `nginx -t` ok, reload, e `curl https://rest.albatec.com.br/api/health` = 200.
 
 ## 7. Deploy e validação
 
-- [ ] 7.1 Commit e push para `main`; acompanhar o deploy. Verificar: `moday-reverb` e `moday-scheduler` `Up`, `StartedAt` de `moday-mysql`/`moday-redis` inalterado, `curl https://rest.albatec.com.br/api/health` = 200.
-- [ ] 7.2 Remover `/etc/cron.d/moday-scheduler` (guardar o conteúdo no runbook). Verificar: `docker exec moday-backend php artisan schedule:list` lista os jobs e não existe mais cron.
-- [ ] 7.3 Validar o Reverb: handshake `wss://rest.albatec.com.br/app/<key>` responde `pusher:connection_established` e um `broadcast` de teste não loga `Pusher error`. Verificar: saída do teste e `grep -c "Pusher error"` sem novas linhas.
-- [ ] 7.4 Validar `/api/health/detailed` em prod = 200 e todos os checks `true`; `docker logs moday-backend` mostra os logs da app.
+- [x] 7.1 Commit e push para `main`; acompanhar o deploy. Verificar: `moday-reverb` e `moday-scheduler` `Up`, `StartedAt` de `moday-mysql`/`moday-redis` inalterado, `curl https://rest.albatec.com.br/api/health` = 200.
+- [x] 7.2 Remover `/etc/cron.d/moday-scheduler` (guardar o conteúdo no runbook). Verificar: `docker exec moday-backend php artisan schedule:list` lista os jobs e não existe mais cron.
+- [x] 7.3 Validar o Reverb: handshake `wss://rest.albatec.com.br/app/<key>` responde `pusher:connection_established` e um `broadcast` de teste não loga `Pusher error`. Verificar: saída do teste e `grep -c "Pusher error"` sem novas linhas.
+- [x] 7.4 Validar `/api/health/detailed` em prod = 200 e todos os checks `true`; `docker logs moday-backend` mostra os logs da app.
 
 ## 8. Documentação
 
