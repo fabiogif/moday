@@ -302,6 +302,44 @@ class PublicClientCreationTest extends TestCase
     }
 
     #[Test]
+    public function order_tracking_returns_only_orders_of_that_phone(): void
+    {
+        foreach ([['Ana Guest', '71966665555'], ['Bruno Outro', '71977776666']] as [$name, $phone]) {
+            $this->postJson("/api/store/{$this->slug}/orders", [
+                'client' => ['name' => $name, 'phone' => $phone],
+                'products' => [['uuid' => $this->product->uuid, 'quantity' => 1]],
+                'delivery' => ['is_delivery' => false],
+                'payment_method' => $this->paymentMethod->uuid,
+                'shipping_method' => 'pickup',
+            ])->assertStatus(201);
+        }
+
+        // Regressão: o orWhere solto devolvia os pedidos de todos os clientes do tenant
+        $response = $this->getJson("/api/store/{$this->slug}/orders/track?phone=71966665555")->assertOk();
+        $this->assertSame('Ana', $response->json('data.client_name'));
+        $this->assertCount(1, $response->json('data.orders'));
+
+        $this->getJson("/api/store/{$this->slug}/orders/track?phone=71911112222")->assertNotFound();
+    }
+
+    #[Test]
+    public function order_tracking_matches_legacy_formatted_phone(): void
+    {
+        $this->postJson("/api/store/{$this->slug}/orders", [
+            'client' => ['name' => 'Carla Antiga', 'phone' => '71955554444'],
+            'products' => [['uuid' => $this->product->uuid, 'quantity' => 1]],
+            'delivery' => ['is_delivery' => false],
+            'payment_method' => $this->paymentMethod->uuid,
+            'shipping_method' => 'pickup',
+        ])->assertStatus(201);
+        Client::where('phone', '71955554444')->update(['phone' => '(71) 95555-4444']);
+
+        $this->getJson("/api/store/{$this->slug}/orders/track?phone=71955554444")
+            ->assertOk()
+            ->assertJsonPath('data.client_name', 'Carla');
+    }
+
+    #[Test]
     public function it_links_existing_client_by_cpf_without_overwriting_data()
     {
         // Criar cliente existente
