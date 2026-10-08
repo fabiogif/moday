@@ -38,7 +38,8 @@ services:
       redis:
         condition: service_healthy
     healthcheck:
-      test: ['CMD-SHELL', 'php -r "exit(0);"']
+      # Confirma que o php-fpm está aceitando conexões (antes: `exit(0)`, sempre passava)
+      test: ['CMD-SHELL', 'php -r "exit(@fsockopen(\"127.0.0.1\", 9000) ? 0 : 1);"']
       interval: 30s
       timeout: 5s
       retries: 3
@@ -143,6 +144,34 @@ services:
       --tries=3
       --max-time=3600
       --timeout=120
+
+  # WebSocket (Laravel Reverb). Só em loopback: o nginx do host faz proxy de
+  # /app/ e /apps/ de rest.albatec.com.br. Host 8082: 8080 é do mailcow e 8081 do distribtec.
+  reverb:
+    image: moday-backend-app:latest
+    container_name: moday-reverb
+    restart: unless-stopped
+    working_dir: /var/www/html
+    env_file:
+      - .env
+    ports:
+      - '127.0.0.1:8082:8080'
+    volumes:
+      - ./app:/var/www/html/app
+      - ./routes:/var/www/html/routes
+      - ./config:/var/www/html/config
+      - ./database:/var/www/html/database
+      - ./resources:/var/www/html/resources
+      - ./bootstrap/app.php:/var/www/html/bootstrap/app.php
+      - ./bootstrap/providers.php:/var/www/html/bootstrap/providers.php
+      - ./storage:/var/www/html/storage
+      - ./bootstrap/cache:/var/www/html/bootstrap/cache
+    networks:
+      - moday-backend
+    depends_on:
+      redis:
+        condition: service_healthy
+    command: php artisan reverb:start --host=0.0.0.0 --port=8080
 
   scheduler:
     image: moday-backend-app:latest

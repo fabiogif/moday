@@ -44,7 +44,9 @@ backend:test:
     - |
       set -e
       cd "$CI_PROJECT_DIR/backend"
-      if ! php -m | grep -qi '^pdo_sqlite$'; then
+      # Sem `cmd | grep -q`: o runner roda com pipefail e o SIGPIPE falhava o job
+      # de forma intermitente (visto no distribtec, pipeline 335).
+      if ! php -r 'exit(extension_loaded("pdo_sqlite") ? 0 : 1);'; then
         if command -v apt-get >/dev/null 2>&1; then
           sudo apt-get update -y && sudo apt-get install -y php-sqlite3
           sudo phpenmod sqlite3 2>/dev/null || true
@@ -57,7 +59,7 @@ backend:test:
           exit 1
         fi
       fi
-      php -m | grep -qi '^pdo_sqlite$' || { echo "Extensao pdo_sqlite ainda ausente apos tentativa de instalacao" >&2; exit 1; }
+      php -r 'exit(extension_loaded("pdo_sqlite") ? 0 : 1);' || { echo "Extensao pdo_sqlite ainda ausente apos tentativa de instalacao" >&2; exit 1; }
       composer install --no-interaction --prefer-dist --quiet
       cp .env.production.example .env
       php artisan key:generate --ansi --force
@@ -176,6 +178,9 @@ backend:deploy:
         grep -q "^${k}=" .env && sed -i "s|^${k}=.*|${kv}|" .env || echo "$kv" >> .env
       done
 
+      # Rotação diária + erros em `docker logs` (só define se ausente)
+      grep -q '^LOG_STACK=' .env || echo 'LOG_STACK=daily,stderr' >> .env
+
       if ! grep -qE '^APP_KEY=base64:.+' .env; then
         sed -i "s|^APP_KEY=.*|APP_KEY=base64:$(openssl rand -base64 32)|" .env
       fi
@@ -185,7 +190,13 @@ backend:deploy:
 
       docker_build_with_retry docker-compose.production.yml
 
-      docker compose -f docker-compose.production.yml up -d --force-recreate
+      # Pré-check: JWT vazio derruba login (DB_PASSWORD já vem forçado da variável do CI)
+      grep -q '^JWT_SECRET=.\+' .env || { echo "ERRO: JWT_SECRET ausente ou vazio no .env de produção" >&2; exit 1; }
+
+      # Escopado: não recria mysql/redis (recriar a cada deploy gerava
+      # `getaddrinfo for redis` / `Stream is already at the end`). nginx junto
+      # para não ficar com o IP antigo do app (502). Mesmo fix do distribtec.
+      docker compose -f docker-compose.production.yml up -d --force-recreate app nginx queue-worker scheduler reverb
 
       echo "Aguardando MySQL/Redis..."
       sleep 25
@@ -210,7 +221,7 @@ backend:deploy:
       cd /home/ubuntu/apps/moday-backend
       code=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/ || echo "000")
       echo "API local :8000 -> HTTP ${code}"
-      if docker ps --format '{{.Names}}' | grep -q moday-queue-worker; then
+      if [ -n "$(docker ps -q -f name=moday-queue-worker)" ]; then
         echo "queue-worker rodando"
       else
         echo "queue-worker ausente - subindo..."
@@ -363,11 +374,11 @@ frontend:deploy:
       login_headers=$(curl -sI -H 'Cache-Control: no-cache' "$login_url" || true)
       login_html=$(curl -s -H 'Cache-Control: no-cache' "$login_url" || true)
       echo "$login_headers"
-      if echo "$login_headers" | grep -qi 's-maxage=31536000'; then
+      if grep -qi 's-maxage=31536000' <<< "$login_headers"; then
         echo "Falha: /auth/login ainda esta com cache estatico de 1 ano" >&2
         exit 1
       fi
-      if ! printf '%s' "$login_html" | grep -q 'Mostrar senha'; then
+      if ! grep -q 'Mostrar senha' <<< "$login_html"; then
         echo "Falha: /auth/login nao contem o botao Mostrar senha apos o deploy" >&2
         printf '%s' "$login_html" | head -c 2500 >&2
         echo >&2
