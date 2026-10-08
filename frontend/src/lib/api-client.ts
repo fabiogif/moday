@@ -127,7 +127,21 @@ class ApiClient {
     }
 
     try {
-      const data = await response.json()
+      let data
+      try {
+        data = await response.json()
+      } catch {
+        // Corpo não-JSON: página HTML do nginx (502/504 durante deploy, 413 etc.).
+        // Sem isto a tela mostrava "Unexpected token '<' ... is not valid JSON".
+        const error: ApiError = {
+          success: false,
+          message: response.status >= 500
+            ? 'Servidor temporariamente indisponível. Tente novamente em instantes.'
+            : `Resposta inválida do servidor (HTTP ${response.status}).`,
+          status: response.status,
+        }
+        throw error
+      }
 
       if (!response.ok) {
         // Se for erro de autenticação (401), limpar token e redirecionar
