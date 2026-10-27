@@ -12,6 +12,9 @@ services:
     image: moday-backend-app:latest
     container_name: moday-backend
     restart: unless-stopped
+    # Teto de memória do php-fpm (memory_limit=-1, ver docker/php-fpm/www.conf):
+    # o OOM do cgroup mata só o worker que estourou; o master recria.
+    mem_limit: 2g
     working_dir: /var/www/html
     environment:
       TZ: America/Sao_Paulo
