@@ -104,7 +104,10 @@ services:
       - moday_redis_data:/data
     networks:
       - moday-backend
-    command: redis-server --appendonly yes
+    # Fila, sessão e cache dividem este Redis: volatile-lru só remove chaves com
+    # TTL (cache/sessão), nunca jobs da fila. Mudou aqui? Aplique também com
+    # CONFIG SET — o deploy não recria o container do redis.
+    command: redis-server --appendonly yes --maxmemory 256mb --maxmemory-policy volatile-lru
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 10s
