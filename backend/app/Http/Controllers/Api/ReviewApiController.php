@@ -31,7 +31,7 @@ class ReviewApiController extends Controller
 
             $tenant = $this->tenantRepository->getTenantBySlug($tenantSlug);
             if (!$tenant) {
-                abort(404);
+                return ApiResponseClass::sendResponse(null, 'Loja não encontrada', 404);
             }
             $reviews = $this->reviewService->getApprovedForPublic($tenant->id, 20);
             
@@ -62,7 +62,7 @@ class ReviewApiController extends Controller
 
             $tenant = $this->tenantRepository->getTenantBySlug($tenantSlug);
             if (!$tenant) {
-                abort(404);
+                return ApiResponseClass::sendResponse(null, 'Loja não encontrada', 404);
             }
             $reviews = $this->reviewService->getFeaturedForPublic($tenant->id, 5);
             
@@ -93,7 +93,7 @@ class ReviewApiController extends Controller
 
             $tenant = $this->tenantRepository->getTenantBySlug($tenantSlug);
             if (!$tenant) {
-                abort(404);
+                return ApiResponseClass::sendResponse(null, 'Loja não encontrada', 404);
             }
             $stats = $this->reviewService->getStats($tenant->id);
             

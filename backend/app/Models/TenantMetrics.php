@@ -103,8 +103,8 @@ class TenantMetrics extends Model
         
         $metric->total_revenue = Order::where('tenant_id', $tenant->id)
             ->whereDate('created_at', $today)
-            ->whereIn('status', ['completed', 'delivered'])
-            ->sum('total_amount');
+            ->whereIn('status', ['Concluído', 'Entregue']) // mesmos status de OrderService
+            ->sum('total');
         
         // Contagem de logins do dia
         $metric->login_count = TenantAccessLog::where('tenant_id', $tenant->id)
