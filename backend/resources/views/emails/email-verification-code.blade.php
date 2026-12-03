@@ -1,9 +1,21 @@
-Olá, {{ $userName }}!
+@extends('emails.layouts.brand', [
+    'preheader' => 'Seu código de confirmação é '.$code.'. Ele expira em '.$expiresMinutes.' minutos.',
+])
 
-Para proteger sua conta, confirme seu e-mail com o código abaixo:
+@section('title', 'Confirme seu e-mail')
+@section('heading', 'Confirme seu e-mail')
+@section('subheading', 'Falta só um passo para acessar sua conta')
 
-{{ $code }}
+@section('content')
+    <p class="greeting">Olá, <strong>{{ $userName }}</strong>!</p>
 
-Este código expira em {{ $expiresMinutes }} minutos.
+    <p>Para proteger sua conta, digite o código abaixo na tela de confirmação:</p>
 
-Se você não criou esta conta, ignore este e-mail.
+    <div class="code-box">
+        <span class="code">{{ $code }}</span>
+    </div>
+
+    <p style="text-align:center;font-size:13px;">Este código expira em <strong>{{ $expiresMinutes }} minutos</strong>.</p>
+@endsection
+
+@section('footer_note', 'Se você não criou uma conta, ignore este e-mail — nenhuma ação é necessária.')
