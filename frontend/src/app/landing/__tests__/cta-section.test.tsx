@@ -1,5 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { CTASection } from '../components/cta-section'
+import { TRIAL_MICRO_COPY } from '@/lib/landing-copy'
+import { SITE_CONTACT } from '@/lib/site-config'
 
 jest.mock('next/link', () => {
   return ({ children, href }: { children: React.ReactNode; href: string }) => {
@@ -8,26 +10,22 @@ jest.mock('next/link', () => {
 })
 
 describe('CTASection', () => {
-  it('deve renderizar o título principal', () => {
+  it('deve renderizar o título com urgência honesta', () => {
     render(<CTASection />)
-    expect(screen.getByText(/Revolucione a gestão do seu/i)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: /próximo pico/i })).toBeInTheDocument()
+    expect(screen.getByText(TRIAL_MICRO_COPY)).toBeInTheDocument()
   })
 
-  it('deve renderizar informação do teste de 7 dias', () => {
-    render(<CTASection />)
-    expect(screen.getByText(/Teste os planos Básico e Premium por 7 dias grátis/i)).toBeInTheDocument()
-    expect(screen.getByText(/Teste grátis por 7 dias nos planos pagos/i)).toBeInTheDocument()
-  })
-
-  it('deve renderizar botões de CTA com copy unificado', () => {
+  it('deve levar ao cadastro', () => {
     render(<CTASection />)
     expect(screen.getByRole('link', { name: /Teste grátis por 7 dias/i })).toHaveAttribute('href', '/auth/register')
-    expect(screen.getByRole('link', { name: /Ver Planos e Preços/i })).toHaveAttribute('href', '#pricing')
   })
 
-  it('deve renderizar trust indicators', () => {
+  it('deve oferecer contato sem formulário (WhatsApp e e-mail)', () => {
     render(<CTASection />)
-    expect(screen.getAllByText(/Sem cartão de crédito/i).length).toBeGreaterThan(0)
-    expect(screen.getByText(/Suporte especializado/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Falar no WhatsApp/i })).toHaveAttribute('href', SITE_CONTACT.whatsappUrl)
+    expect(screen.getByRole('link', { name: SITE_CONTACT.email })).toHaveAttribute('href', `mailto:${SITE_CONTACT.email}`)
+    expect(document.getElementById('contact')).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 })

@@ -164,6 +164,58 @@
   --info-foreground: #0A0812;
 }
 
+/*
+ * Landing — identidade 60–30–10 (Branco Neve / Azul Marinho / Ametista Viva).
+ * Utilitários nomeados (bg-snow, text-navy, bg-amethyst…) + override dos tokens
+ * shadcn só dentro do wrapper da landing, para Button/Input/Card/Accordion
+ * herdarem a paleta sem afetar dashboard, admin ou loja.
+ */
+@theme {
+  --color-snow: #F8F7F4;          /* 60% — fundo dominante */
+  --color-snow-deep: #EEECE6;     /* alternância de seções sobre o neve */
+  --color-navy: #1F2A44;          /* 30% — títulos, texto, preços, navegação */
+  --color-navy-muted: #5B6478;    /* texto secundário (5.5:1 sobre neve) */
+  --color-amethyst: #7C3AED;      /* 10% — só CTA / decisão */
+  --color-amethyst-hover: #6D28D9;
+  --color-hairline: #E5E3E0;      /* bordas decorativas de cards/seções */
+}
+
+[data-landing-theme] {
+  --background: var(--color-snow);
+  --foreground: var(--color-navy);
+  --card: #FFFFFF;
+  --card-foreground: var(--color-navy);
+  --popover: #FFFFFF;
+  --popover-foreground: var(--color-navy);
+  --primary: var(--color-amethyst);
+  --primary-foreground: #FFFFFF;
+  --secondary: var(--color-snow-deep);
+  --secondary-foreground: var(--color-navy);
+  --muted: var(--color-snow-deep);
+  --muted-foreground: var(--color-navy-muted);
+  --accent: var(--color-snow-deep);
+  --accent-foreground: var(--color-navy);
+  --border: var(--color-hairline);
+  --input: #858B9B;               /* borda de campo ≥3:1 (WCAG 1.4.11) */
+  --ring: var(--color-amethyst);
+}
+
+/* Faixas azul-marinho: anel de foco claro para manter contraste sobre o navy. */
+[data-landing-theme] [data-landing-band="navy"] {
+  --ring: #C4B5FD;
+}
+
+/* Foco visível e consistente (o ring/50 padrão fica abaixo de 3:1 sobre o neve). */
+[data-landing-theme] :focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Âncoras (#pricing, #faq, #contact…) não ficam sob o header fixo (h-24). */
+[data-landing-theme] [id] {
+  scroll-margin-top: 6.5rem;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

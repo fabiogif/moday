@@ -14,7 +14,7 @@ export function LandingLightThemeLock({ children }: { children: React.ReactNode 
   }, [setTheme])
 
   return (
-    <div className="light min-h-screen bg-stone-50 text-zinc-900" data-landing-theme="light">
+    <div className="light min-h-screen bg-snow text-navy" data-landing-theme="light">
       {children}
     </div>
   )

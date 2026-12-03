@@ -52,97 +52,97 @@ export function ContactSection() {
       } else {
         throw new Error(data.message || 'Erro ao enviar mensagem')
       }
-    } catch (error: any) {
-      toast({ title: "Erro ao enviar mensagem", description: error.message || "Tente novamente mais tarde.", variant: "destructive" })
+    } catch (error) {
+      toast({ title: "Erro ao enviar mensagem", description: (error instanceof Error && error.message) || "Tente novamente mais tarde.", variant: "destructive" })
     } finally {
       setIsLoading(false)
     }
   }
 
   return (
-    <section id="contact" className="py-10 sm:py-12 bg-primary-50 border-t border-primary-100">
+    <section id="contact" className="py-10 sm:py-12 bg-snow border-t border-hairline">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center mb-6">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-primary-700 font-medium mb-4">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-navy-muted font-semibold mb-4">
             Entre em Contato
           </p>
           <h2 className="text-3xl font-bold tracking-tight sm:text-4xl mb-4">
             Precisa de ajuda ou tem dúvidas?
           </h2>
-          <p className="text-lg text-zinc-500">
+          <p className="text-lg text-navy-muted">
             Nossa equipe está aqui para ajudá-lo a aproveitar ao máximo o Alba Tec. Entre em contato conosco.
           </p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-4">
           <div className="lg:col-span-2 order-2 lg:order-1 space-y-6">
-            <Card className="border-zinc-200 hover:border-zinc-300 transition-colors">
+            <Card className="border-hairline hover:border-navy/25 transition-colors">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-lg bg-primary-50">
-                    <Mail className="h-5 w-5 text-primary-700" />
+                  <div className="p-2.5 rounded-lg bg-snow">
+                    <Mail className="h-5 w-5 text-navy" />
                   </div>
                   Contato geral
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-zinc-500 mb-2">Dúvidas, parcerias e informações</p>
-                <a href={`mailto:${SITE_CONTACT.email}`} className="text-zinc-800 font-medium underline decoration-zinc-300 hover:decoration-zinc-600 transition-colors">
+                <p className="text-navy-muted mb-2">Dúvidas, parcerias e informações</p>
+                <a href={`mailto:${SITE_CONTACT.email}`} className="text-navy font-medium underline decoration-navy/30 hover:decoration-navy transition-colors">
                   {SITE_CONTACT.email}
                 </a>
               </CardContent>
             </Card>
 
-            <Card className="border-zinc-200 hover:border-zinc-300 transition-colors">
+            <Card className="border-hairline hover:border-navy/25 transition-colors">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-lg bg-zinc-100">
-                    <Headphones className="h-5 w-5 text-zinc-600" />
+                  <div className="p-2.5 rounded-lg bg-snow-deep">
+                    <Headphones className="h-5 w-5 text-navy-muted" />
                   </div>
                   Atendimento
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-zinc-500 mb-2">Suporte a clientes e assistência técnica</p>
-                <a href={`mailto:${SITE_CONTACT.supportEmail}`} className="text-zinc-800 font-medium underline decoration-zinc-300 hover:decoration-zinc-600 transition-colors">
+                <p className="text-navy-muted mb-2">Suporte a clientes e assistência técnica</p>
+                <a href={`mailto:${SITE_CONTACT.supportEmail}`} className="text-navy font-medium underline decoration-navy/30 hover:decoration-navy transition-colors">
                   {SITE_CONTACT.supportEmail}
                 </a>
               </CardContent>
             </Card>
 
-            <Card className="border-zinc-200 hover:border-zinc-300 transition-colors">
+            <Card className="border-hairline hover:border-navy/25 transition-colors">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-lg bg-zinc-100">
-                    <Wallet className="h-5 w-5 text-zinc-600" />
+                  <div className="p-2.5 rounded-lg bg-snow-deep">
+                    <Wallet className="h-5 w-5 text-navy-muted" />
                   </div>
                   Financeiro / PIX
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-zinc-500 mb-2">Pagamentos, faturas e questões financeiras</p>
-                <a href={`mailto:${SITE_CONTACT.pixEmail}`} className="text-zinc-800 font-medium underline decoration-zinc-300 hover:decoration-zinc-600 transition-colors">
+                <p className="text-navy-muted mb-2">Pagamentos, faturas e questões financeiras</p>
+                <a href={`mailto:${SITE_CONTACT.pixEmail}`} className="text-navy font-medium underline decoration-navy/30 hover:decoration-navy transition-colors">
                   {SITE_CONTACT.pixEmail}
                 </a>
               </CardContent>
             </Card>
 
-            <Card className="border-zinc-200 hover:border-zinc-300 transition-colors">
+            <Card className="border-hairline hover:border-navy/25 transition-colors">
               <CardHeader>
                 <CardTitle className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-lg bg-zinc-100">
-                    <Phone className="h-5 w-5 text-zinc-600" />
+                  <div className="p-2.5 rounded-lg bg-snow-deep">
+                    <Phone className="h-5 w-5 text-navy-muted" />
                   </div>
                   WhatsApp
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <p className="text-zinc-500 mb-2">Fale conosco pelo WhatsApp</p>
+                <p className="text-navy-muted mb-2">Fale conosco pelo WhatsApp</p>
                 <a
                   href={SITE_CONTACT.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-zinc-800 font-medium underline decoration-zinc-300 hover:decoration-zinc-600 transition-colors"
+                  className="text-navy font-medium underline decoration-navy/30 hover:decoration-navy transition-colors"
                 >
                   {SITE_CONTACT.whatsappDisplay}
                 </a>
@@ -151,7 +151,7 @@ export function ContactSection() {
           </div>
 
           <div className="lg:col-span-2 order-1 lg:order-2">
-            <Card className="border-zinc-200">
+            <Card className="border-hairline">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Mail className="h-5 w-5" />
@@ -178,7 +178,7 @@ export function ContactSection() {
                     <FormField control={form.control} name="message" render={({ field }) => (
                       <FormItem><FormLabel>Mensagem</FormLabel><FormControl><Textarea placeholder="Conte-nos como podemos ajudá-lo com o Alba Tec..." rows={10} className="min-h-50" {...field} /></FormControl><FormMessage /></FormItem>
                     )} />
-                    <Button type="submit" className="w-full cursor-pointer bg-primary text-white hover:bg-primary-600" disabled={isLoading}>
+                    <Button type="submit" className="w-full cursor-pointer bg-amethyst text-white hover:bg-amethyst-hover" disabled={isLoading}>
                       {isLoading ? "Enviando..." : "Enviar Mensagem"}
                     </Button>
                   </form>

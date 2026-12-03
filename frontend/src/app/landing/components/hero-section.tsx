@@ -28,43 +28,32 @@ export function HeroSection() {
     <section
       id="inicio"
       aria-label="Apresentação do Alba Tec, sistema de gestão para restaurantes"
-      className="bg-gradient-to-b from-primary-50 to-primary-100 pt-12 sm:pt-16 pb-8 sm:pb-10 border-b border-primary-100"
+      className="bg-snow pt-12 sm:pt-20 pb-12 sm:pb-20 border-b border-hairline"
     >
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-6 xl:gap-6">
+        <div className="grid items-center gap-6 grid-cols-1 lg:grid-cols-2 lg:gap-10 xl:gap-12">
 
           {/* Left column */}
           <div>
             <div className="flex items-center gap-2.5 mb-6">
-              <span className="w-7 h-px bg-primary flex-shrink-0" />
-              <p className="text-[11px] uppercase tracking-[0.22em] text-zinc-500 font-medium">
+              <span className="w-7 h-px bg-navy flex-shrink-0" />
+              <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-medium">
                 Alba Tec · Sistema para Restaurantes
               </p>
             </div>
 
-            <h1 className="mb-5 text-4xl sm:text-5xl lg:text-5xl xl:text-[3.4rem] font-bold tracking-tight leading-[1.08] text-zinc-900 text-balance">
+            <h1 className="mb-5 text-4xl sm:text-5xl lg:text-5xl xl:text-[3.4rem] font-bold tracking-tight leading-[1.08] text-navy text-balance">
               {variant.title}
             </h1>
 
-            <p className="mb-7 max-w-lg text-lg text-zinc-500 leading-relaxed">
+            <p className="mb-7 max-w-lg text-lg text-navy-muted leading-relaxed">
               {variant.subtitle}
             </p>
-
-            <div className="flex flex-wrap gap-2 mb-6">
-              {['PDV touch-first', 'App mobile de pedidos', 'Cardápio digital', 'Relatórios em tempo real'].map((tag) => (
-                <span
-                  key={tag}
-                  className="text-xs font-medium px-2.5 py-1 rounded-md bg-primary-50 text-primary-800 border border-primary-200"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
               <Button
                 size="lg"
-                className="bg-primary text-white hover:bg-primary-600 rounded-md h-11 px-7 text-sm font-semibold transition-colors"
+                className="bg-amethyst text-white hover:bg-amethyst-hover rounded-md h-12 px-8 text-base font-semibold transition-colors"
                 asChild
               >
                 <Link href="/auth/register" className="flex items-center gap-2" onClick={() => trackCTA('/auth/register')}>
@@ -72,26 +61,9 @@ export function HeroSection() {
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Link href="/auth/login">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full sm:w-auto rounded-md h-11 px-6 text-sm border-zinc-300 text-zinc-700 hover:bg-zinc-100 transition-colors"
-                >
-                  Login
-                </Button>
-              </Link>
             </div>
 
-            <p className="mt-3.5 text-xs text-zinc-400">{TRIAL_MICRO_COPY}</p>
-
-            <div className="mt-8 flex flex-wrap items-center gap-5 text-sm text-zinc-500 pt-6 border-t border-zinc-200">
-              <span className="font-medium text-zinc-700">7 dias de teste grátis</span>
-              <span className="w-px h-4 bg-zinc-300 hidden sm:block" aria-hidden />
-              <span>Sem cartão de crédito</span>
-              <span className="w-px h-4 bg-zinc-300 hidden sm:block" aria-hidden />
-              <span>PDV, cardápio digital e app</span>
-            </div>
+            <p className="mt-3.5 text-sm text-navy-muted">{TRIAL_MICRO_COPY}</p>
           </div>
 
           {/* Right column — product animation */}

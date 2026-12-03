@@ -55,9 +55,9 @@ type LandingFlowSectionProps = {
 }
 
 const TONE_CLASSES: Record<'cream' | 'mint' | 'white', string> = {
-  cream: 'bg-primary-50 border-primary-100',
-  mint: 'bg-primary-100 border-primary-200',
-  white: 'bg-primary-50 border-primary-100',
+  cream: 'bg-snow border-hairline',
+  mint: 'bg-snow-deep border-hairline',
+  white: 'bg-snow border-hairline',
 }
 
 function FlowFeatureCard({ icon, title, description }: FlowFeature) {
@@ -66,13 +66,13 @@ function FlowFeatureCard({ icon, title, description }: FlowFeature) {
   return (
     <div className="flex gap-4">
       <div className="shrink-0 mt-0.5">
-        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-zinc-100">
-          <Icon className="h-4 w-4 text-zinc-600" aria-hidden="true" />
+        <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-snow-deep">
+          <Icon className="h-4 w-4 text-navy-muted" aria-hidden="true" />
         </div>
       </div>
       <div className="min-w-0">
-        <h3 className="text-sm font-semibold text-zinc-900 mb-1.5">{title}</h3>
-        <p className="text-sm leading-relaxed text-zinc-500">{description}</p>
+        <h3 className="text-sm font-semibold text-navy mb-1.5">{title}</h3>
+        <p className="text-sm leading-relaxed text-navy-muted">{description}</p>
       </div>
     </div>
   )
@@ -110,27 +110,27 @@ export function LandingFlowSection({
 
           <div className="flow-reveal-up [animation-delay:150ms]">
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-primary-700 font-medium">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-semibold">
                 {eyebrow}
               </p>
               {badge ? (
-                <span className="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-700">
+                <span className="rounded-full bg-snow-deep px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navy">
                   {badge}
                 </span>
               ) : null}
             </div>
 
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-zinc-900 text-balance leading-[1.1] mb-5">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-navy text-balance leading-[1.1] mb-5">
               {title}
             </h2>
 
-            <p className="max-w-lg text-base sm:text-lg leading-relaxed text-zinc-500 text-balance mb-6">
+            <p className="max-w-lg text-base sm:text-lg leading-relaxed text-navy-muted text-balance mb-6">
               {description}
             </p>
 
             <Button
               size="lg"
-              className="bg-primary text-white hover:bg-primary-600 rounded-md h-11 px-6 text-sm font-medium transition-colors"
+              className="bg-amethyst text-white hover:bg-amethyst-hover rounded-md h-11 px-6 text-sm font-medium transition-colors"
               asChild
             >
               <Link href={ctaHref} onClick={() => trackCTA(ctaHref)}>

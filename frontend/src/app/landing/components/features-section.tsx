@@ -97,7 +97,7 @@ export function FeaturesSection() {
     <div id="features">
 
       {/* Painel de Controle */}
-      <section className="py-10 sm:py-14 bg-primary-50 border-t border-primary-100">
+      <section className="py-10 sm:py-14 bg-snow border-t border-hairline">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-6 xl:gap-6">
             <div className="flow-reveal-up">
@@ -105,13 +105,13 @@ export function FeaturesSection() {
             </div>
 
             <div className="flow-reveal-up [animation-delay:150ms]">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-primary-700 font-medium mb-4">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-semibold mb-4">
                 Painel de Controle
               </p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-zinc-900 text-balance mb-4">
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-navy text-balance mb-4">
                 Métricas e gráficos que mostram o pulso do negócio
               </h2>
-              <p className="text-lg text-zinc-500 leading-relaxed mb-6">
+              <p className="text-lg text-navy-muted leading-relaxed mb-6">
                 Receita, pedidos, clientes ativos e taxa de conversão em tempo real.
                 Gráficos de volume e evolução para decisões rápidas com dados.
               </p>
@@ -120,20 +120,20 @@ export function FeaturesSection() {
                 {mainFeatures.map((f) => (
                   <div
                     key={f.title}
-                    className="rounded-xl border border-zinc-200 bg-primary-50 p-4"
+                    className="rounded-xl border border-hairline bg-white p-4"
                   >
                     <div className="mb-2 flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100">
-                        <f.icon className="h-4 w-4 text-zinc-600" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-snow-deep">
+                        <f.icon className="h-4 w-4 text-navy-muted" />
                       </div>
                       {f.badge && (
-                        <span className="text-[10px] uppercase tracking-wider font-semibold text-primary-700 bg-primary-50 px-1.5 py-0.5 rounded">
+                        <span className="text-[10px] uppercase tracking-wider font-semibold text-navy bg-snow-deep px-1.5 py-0.5 rounded">
                           {f.badge}
                         </span>
                       )}
                     </div>
-                    <h3 className="text-sm font-semibold text-zinc-900 mb-1">{f.title}</h3>
-                    <p className="text-xs text-zinc-500 leading-relaxed">{f.description}</p>
+                    <h3 className="text-sm font-semibold text-navy mb-1">{f.title}</h3>
+                    <p className="text-xs text-navy-muted leading-relaxed">{f.description}</p>
                   </div>
                 ))}
               </div>
@@ -141,7 +141,7 @@ export function FeaturesSection() {
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Button
                   size="lg"
-                  className="rounded-md bg-primary text-white hover:bg-primary-600 h-11 px-7 text-sm font-semibold transition-colors"
+                  className="rounded-md bg-amethyst text-white hover:bg-amethyst-hover h-11 px-7 text-sm font-semibold transition-colors"
                   asChild
                 >
                   <a href="#pricing">Ver Planos</a>
@@ -149,7 +149,7 @@ export function FeaturesSection() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="rounded-md border-zinc-300 h-11 px-6 text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
+                  className="rounded-md border-navy bg-transparent h-11 px-6 text-sm text-navy hover:bg-navy/5 transition-colors"
                   asChild
                 >
                   <a href="#contact">Falar com Vendas</a>
@@ -161,16 +161,16 @@ export function FeaturesSection() {
       </section>
 
       {/* Recursos Avançados */}
-      <section className="py-10 sm:py-12 bg-primary-50 border-t border-zinc-200">
+      <section className="py-10 sm:py-12 bg-snow border-t border-hairline">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-6">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-primary-700 font-medium mb-4">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-semibold mb-4">
               Recursos Avançados
             </p>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-zinc-900 mb-3">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-navy mb-3">
               Funcionalidades que fazem a diferença
             </h2>
-            <p className="text-zinc-500 text-lg">
+            <p className="text-navy-muted text-lg">
               Além do essencial, recursos avançados para impulsionar seus resultados.
             </p>
           </div>
@@ -179,13 +179,13 @@ export function FeaturesSection() {
             {advancedFeatures.map((f) => (
               <div
                 key={f.title}
-                className="rounded-xl border border-zinc-200 bg-zinc-50 p-5"
+                className="rounded-xl border border-hairline bg-white p-5"
               >
-                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-zinc-100">
-                  <f.icon className="h-4 w-4 text-zinc-600" />
+                <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-snow-deep">
+                  <f.icon className="h-4 w-4 text-navy-muted" />
                 </div>
-                <h3 className="text-sm font-semibold text-zinc-900 mb-1">{f.title}</h3>
-                <p className="text-xs text-zinc-500 leading-relaxed">{f.description}</p>
+                <h3 className="text-sm font-semibold text-navy mb-1">{f.title}</h3>
+                <p className="text-xs text-navy-muted leading-relaxed">{f.description}</p>
               </div>
             ))}
           </div>
@@ -193,17 +193,17 @@ export function FeaturesSection() {
       </section>
 
       {/* Gestão Financeira */}
-      <section className="py-10 sm:py-14 bg-primary-100 border-t border-primary-200">
+      <section className="py-10 sm:py-14 bg-snow-deep border-t border-hairline">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-6 xl:gap-6">
             <div className="flow-reveal-up order-2 lg:order-1">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-primary-700 font-medium mb-4">
+              <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-semibold mb-4">
                 Gestão Financeira
               </p>
-              <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-zinc-900 text-balance mb-4">
+              <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-navy text-balance mb-4">
                 Controle financeiro completo em um só painel
               </h2>
-              <p className="text-lg text-zinc-500 leading-relaxed mb-6">
+              <p className="text-lg text-navy-muted leading-relaxed mb-6">
                 Contas a receber e a pagar, despesas do mês e saldo projetado.
                 Fornecedores, categorias e dados bancários integrados à operação.
               </p>
@@ -212,20 +212,20 @@ export function FeaturesSection() {
                 {secondaryFeatures.map((f) => (
                   <div
                     key={f.title}
-                    className="rounded-xl border border-zinc-200 bg-primary-50 p-4"
+                    className="rounded-xl border border-hairline bg-white p-4"
                   >
                     <div className="mb-2 flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-100">
-                        <f.icon className="h-4 w-4 text-zinc-600" />
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-snow-deep">
+                        <f.icon className="h-4 w-4 text-navy-muted" />
                       </div>
                       {'badge' in f && f.badge ? (
-                        <span className="rounded-full bg-primary-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-primary-700">
+                        <span className="rounded-full bg-snow-deep px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-navy">
                           {f.badge}
                         </span>
                       ) : null}
                     </div>
-                    <h3 className="text-sm font-semibold text-zinc-900 mb-1">{f.title}</h3>
-                    <p className="text-xs text-zinc-500 leading-relaxed">{f.description}</p>
+                    <h3 className="text-sm font-semibold text-navy mb-1">{f.title}</h3>
+                    <p className="text-xs text-navy-muted leading-relaxed">{f.description}</p>
                   </div>
                 ))}
               </div>
@@ -233,7 +233,7 @@ export function FeaturesSection() {
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Button
                   size="lg"
-                  className="rounded-md bg-primary text-white hover:bg-primary-600 h-11 px-7 text-sm font-semibold transition-colors"
+                  className="rounded-md bg-amethyst text-white hover:bg-amethyst-hover h-11 px-7 text-sm font-semibold transition-colors"
                   asChild
                 >
                   <Link href="/auth/register" onClick={() => trackCTA('/auth/register')}>
@@ -244,7 +244,7 @@ export function FeaturesSection() {
                 <Button
                   size="lg"
                   variant="outline"
-                  className="rounded-md border-zinc-300 h-11 px-6 text-sm text-zinc-700 hover:bg-zinc-100 transition-colors"
+                  className="rounded-md border-navy bg-transparent h-11 px-6 text-sm text-navy hover:bg-navy/5 transition-colors"
                   asChild
                 >
                   <a href="#faq">Perguntas Frequentes</a>
@@ -260,16 +260,16 @@ export function FeaturesSection() {
       </section>
 
       {/* PDV */}
-      <section className="py-10 sm:py-14 bg-primary-50 border-t border-zinc-200">
+      <section className="py-10 sm:py-14 bg-snow border-t border-hairline">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-6">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-primary-700 font-medium mb-4">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-semibold mb-4">
               PDV
             </p>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-zinc-900 mb-3">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-navy mb-3">
               PDV mais rápido para salão e delivery
             </h2>
-            <p className="text-zinc-500 text-lg leading-relaxed">
+            <p className="text-navy-muted text-lg leading-relaxed">
               Interface touch-first com categorias visuais e fluxo de pedido em poucos toques.
             </p>
           </div>
@@ -282,17 +282,17 @@ export function FeaturesSection() {
             {pdvHighlights.map((h) => (
               <div
                 key={h.title}
-                className="rounded-xl border border-zinc-200 bg-zinc-50 p-6"
+                className="rounded-xl border border-hairline bg-white p-6"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100">
-                  <h.icon className="h-5 w-5 text-zinc-600" />
+                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-snow-deep">
+                  <h.icon className="h-5 w-5 text-navy-muted" />
                 </div>
-                <h3 className="text-base font-semibold text-zinc-900 mb-4">{h.title}</h3>
+                <h3 className="text-base font-semibold text-navy mb-4">{h.title}</h3>
                 <ul className="space-y-2.5">
                   {h.bullets.map((b, i) => (
                     <li key={i} className="flex items-start gap-2.5">
-                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary-500 shrink-0" />
-                      <span className="text-sm text-zinc-500 leading-relaxed">{b}</span>
+                      <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-navy/30 shrink-0" />
+                      <span className="text-sm text-navy-muted leading-relaxed">{b}</span>
                     </li>
                   ))}
                 </ul>
@@ -303,99 +303,99 @@ export function FeaturesSection() {
       </section>
 
       {/* Variações e Opcionais */}
-      <section className="py-10 sm:py-12 bg-primary-50 border-t border-primary-100">
+      <section className="py-10 sm:py-12 bg-snow border-t border-hairline">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-6">
-            <p className="text-[11px] uppercase tracking-[0.22em] text-primary-700 font-medium mb-4">
+            <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-semibold mb-4">
               Cardápio Inteligente
             </p>
-            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-zinc-900 mb-3">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-navy mb-3">
               Variações e opcionais em tempo real
             </h2>
-            <p className="text-zinc-500 text-lg leading-relaxed">
+            <p className="text-navy-muted text-lg leading-relaxed">
               Tamanhos, sabores, complementos — tudo com cálculo automático de preços.
             </p>
           </div>
 
           <div className="grid gap-5 md:grid-cols-3 mb-6">
-            <div className="rounded-xl border border-zinc-200 bg-primary-50 p-6">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100">
-                <Layers className="h-5 w-5 text-zinc-600" />
+            <div className="rounded-xl border border-hairline bg-white p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-snow-deep">
+                <Layers className="h-5 w-5 text-navy-muted" />
               </div>
-              <h3 className="text-base font-semibold text-zinc-900 mb-2">Variações de Produto</h3>
-              <p className="text-sm text-zinc-500 mb-4 leading-relaxed">
+              <h3 className="text-base font-semibold text-navy mb-2">Variações de Produto</h3>
+              <p className="text-sm text-navy-muted mb-4 leading-relaxed">
                 Tamanhos (P/M/G), tipos de massa, sabores com preços positivos ou negativos.
               </p>
               <ul className="space-y-2">
                 {['Escolha única (radio button)', 'Preços positivos ou negativos', 'Ex: Pizza G (+R$ 10)'].map((t) => (
                   <li key={t} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-zinc-300 shrink-0" />
-                    <span className="text-sm text-zinc-500">{t}</span>
+                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-navy/20 shrink-0" />
+                    <span className="text-sm text-navy-muted">{t}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 bg-primary-50 p-6">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100">
-                <PlusCircle className="h-5 w-5 text-zinc-600" />
+            <div className="rounded-xl border border-hairline bg-white p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-snow-deep">
+                <PlusCircle className="h-5 w-5 text-navy-muted" />
               </div>
-              <h3 className="text-base font-semibold text-zinc-900 mb-2">Opcionais Personalizáveis</h3>
-              <p className="text-sm text-zinc-500 mb-4 leading-relaxed">
+              <h3 className="text-base font-semibold text-navy mb-2">Opcionais Personalizáveis</h3>
+              <p className="text-sm text-navy-muted mb-4 leading-relaxed">
                 Bordas recheadas, molhos extras e complementos com escolha múltipla e quantidade.
               </p>
               <ul className="space-y-2">
                 {['Escolha múltipla com quantidade', 'Cliente pode repetir o mesmo item', 'Ex: 2× Bacon, 1× Borda Catupiry'].map((t) => (
                   <li key={t} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-zinc-300 shrink-0" />
-                    <span className="text-sm text-zinc-500">{t}</span>
+                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-navy/20 shrink-0" />
+                    <span className="text-sm text-navy-muted">{t}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 bg-primary-50 p-6">
-              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-zinc-100">
-                <TrendingUp className="h-5 w-5 text-zinc-600" />
+            <div className="rounded-xl border border-hairline bg-white p-6">
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-snow-deep">
+                <TrendingUp className="h-5 w-5 text-navy-muted" />
               </div>
-              <h3 className="text-base font-semibold text-zinc-900 mb-2">Cálculo em Tempo Real</h3>
-              <p className="text-sm text-zinc-500 mb-4 leading-relaxed">
+              <h3 className="text-base font-semibold text-navy mb-2">Cálculo em Tempo Real</h3>
+              <p className="text-sm text-navy-muted mb-4 leading-relaxed">
                 Preço total atualiza instantaneamente conforme o cliente seleciona variações e opcionais.
               </p>
               <ul className="space-y-2">
                 {['Atualização instantânea (0ms)', 'Fórmula: Base + Variação + Opcionais', 'Sem reload, sem espera'].map((t) => (
                   <li key={t} className="flex items-start gap-2.5">
-                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-zinc-300 shrink-0" />
-                    <span className="text-sm text-zinc-500">{t}</span>
+                    <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-navy/20 shrink-0" />
+                    <span className="text-sm text-navy-muted">{t}</span>
                   </li>
                 ))}
               </ul>
             </div>
           </div>
 
-          <div className="rounded-xl border border-zinc-200 bg-primary-50 p-6 md:p-8">
-            <h3 className="text-sm font-semibold text-zinc-500 uppercase tracking-wider mb-6">
+          <div className="rounded-xl border border-hairline bg-white p-6 md:p-8">
+            <h3 className="text-sm font-semibold text-navy-muted uppercase tracking-wider mb-6">
               Exemplo prático — Pizza Margherita
             </h3>
             <div className="grid gap-4 sm:grid-cols-3 mb-6">
-              <div className="rounded-lg border border-zinc-200 p-4">
-                <p className="text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Preço Base</p>
-                <p className="text-2xl font-bold text-zinc-900">R$ 35,00</p>
+              <div className="rounded-lg border border-hairline p-4">
+                <p className="text-[11px] uppercase tracking-wider text-navy-muted mb-1">Preço Base</p>
+                <p className="text-2xl font-bold text-navy">R$ 35,00</p>
               </div>
-              <div className="rounded-lg border border-zinc-200 p-4">
-                <p className="text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Variação: Grande</p>
-                <p className="text-2xl font-bold text-primary-600">+R$ 10,00</p>
+              <div className="rounded-lg border border-hairline p-4">
+                <p className="text-[11px] uppercase tracking-wider text-navy-muted mb-1">Variação: Grande</p>
+                <p className="text-2xl font-bold text-navy">+R$ 10,00</p>
               </div>
-              <div className="rounded-lg border border-zinc-200 p-4">
-                <p className="text-[11px] uppercase tracking-wider text-zinc-400 mb-1">Opcionais</p>
-                <p className="text-xs text-zinc-400 mb-1">2× Bacon: R$ 10 · 1× Borda: R$ 12</p>
-                <p className="text-2xl font-bold text-zinc-900">+R$ 22,00</p>
+              <div className="rounded-lg border border-hairline p-4">
+                <p className="text-[11px] uppercase tracking-wider text-navy-muted mb-1">Opcionais</p>
+                <p className="text-xs text-navy-muted mb-1">2× Bacon: R$ 10 · 1× Borda: R$ 12</p>
+                <p className="text-2xl font-bold text-navy">+R$ 22,00</p>
               </div>
             </div>
-            <div className="border-t border-zinc-200 pt-5 flex flex-wrap items-baseline gap-3">
-              <p className="text-sm text-zinc-400">Total do pedido</p>
-              <p className="text-4xl font-bold text-zinc-900">R$ 67,00</p>
-              <p className="text-sm text-zinc-400">(R$ 35 + R$ 10 + R$ 22)</p>
+            <div className="border-t border-hairline pt-5 flex flex-wrap items-baseline gap-3">
+              <p className="text-sm text-navy-muted">Total do pedido</p>
+              <p className="text-4xl font-bold text-navy">R$ 67,00</p>
+              <p className="text-sm text-navy-muted">(R$ 35 + R$ 10 + R$ 22)</p>
             </div>
           </div>
         </div>

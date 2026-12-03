@@ -2,35 +2,21 @@ import { render, screen } from '@testing-library/react'
 import { LandingFooter } from '../components/footer'
 
 describe('LandingFooter', () => {
-  it('deve renderizar o nome da empresa', () => {
+  it('deve renderizar a marca e o copyright', () => {
     render(<LandingFooter />)
-    const companyNames = screen.getAllByText(/Alba Tec/i)
-    expect(companyNames.length).toBeGreaterThan(0)
+    expect(screen.getByText(/Alba Tec\. Todos os direitos reservados/i)).toBeInTheDocument()
   })
 
-  it('deve renderizar as colunas principais', () => {
+  it('deve renderizar links essenciais', () => {
     render(<LandingFooter />)
-    expect(screen.getByText(/Produto/i)).toBeInTheDocument()
-    expect(screen.getByText(/Empresa/i)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Planos/i })).toHaveAttribute('href', '/#pricing')
+    expect(screen.getByRole('link', { name: /Perguntas frequentes/i })).toHaveAttribute('href', '/#faq')
+    expect(screen.getByRole('link', { name: /Privacidade/i })).toHaveAttribute('href', '/privacidade')
+    expect(screen.getByRole('link', { name: /Termos/i })).toHaveAttribute('href', '/termos')
   })
 
-  it('deve renderizar links de navegação', () => {
+  it('não deve ter formulário de newsletter (sem distratores)', () => {
     render(<LandingFooter />)
-    expect(screen.getByText(/Recursos/i)).toBeInTheDocument()
-    expect(screen.getByText(/Planos/i)).toBeInTheDocument()
-    expect(screen.getByText(/Perguntas frequentes/i)).toBeInTheDocument()
-    expect(screen.getAllByText(/Contato/i).length).toBeGreaterThan(0)
-  })
-
-  it('deve renderizar formulário de newsletter', () => {
-    render(<LandingFooter />)
-    expect(screen.getByText(/Fique por dentro/i)).toBeInTheDocument()
-    expect(screen.getByPlaceholderText(/Digite seu e-mail/i)).toBeInTheDocument()
-    expect(screen.getByText(/Inscrever/i)).toBeInTheDocument()
-  })
-
-  it('deve renderizar copyright', () => {
-    render(<LandingFooter />)
-    expect(screen.getByText(/Todos os direitos reservados/i)).toBeInTheDocument()
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
   })
 })

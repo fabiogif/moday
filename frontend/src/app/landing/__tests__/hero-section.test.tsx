@@ -22,7 +22,7 @@ describe('HeroSection', () => {
   it('deve renderizar o título principal com proposta de valor', () => {
     render(<HeroSection />)
     expect(
-      screen.getByText(/Venda mais e cometa menos erros no seu restaurante/i)
+      screen.getByText(/Pare de perder pedidos e dinheiro no seu restaurante/i)
     ).toBeInTheDocument()
   })
 
@@ -34,7 +34,7 @@ describe('HeroSection', () => {
 
   it('deve renderizar micro-copy de cadastro', () => {
     render(<HeroSection />)
-    expect(screen.getByText(/Cadastro em 2 min/i)).toBeInTheDocument()
+    expect(screen.getByText(/Comece hoje/i)).toBeInTheDocument()
   })
 
   it('deve ter link de cadastro com teste grátis', () => {

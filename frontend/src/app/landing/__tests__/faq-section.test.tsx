@@ -8,12 +8,12 @@ describe('FaqSection', () => {
     expect(screen.getAllByText(/Perguntas Frequentes/i).length).toBeGreaterThanOrEqual(1)
   })
 
-  it('deve renderizar todas as perguntas do FAQ', () => {
+  it('deve renderizar as perguntas que tratam objeções de compra', () => {
     render(<FaqSection />)
-    expect(screen.getByText(/Como funciona o sistema de gestão de pedidos/i)).toBeInTheDocument()
-    expect(screen.getByText(/Como funcionam as variações e opcionais dos produtos/i)).toBeInTheDocument()
-    expect(screen.getByText(/Como funciona o controle de estoque/i)).toBeInTheDocument()
-    expect(screen.getByText(/Existe app mobile para gerenciar pedidos/i)).toBeInTheDocument()
+    expect(screen.getByText(/Quanto custa o sistema/i)).toBeInTheDocument()
+    expect(screen.getByText(/Existe teste gratuito/i)).toBeInTheDocument()
+    expect(screen.getByText(/Quanto tempo leva a implantação/i)).toBeInTheDocument()
+    expect(screen.getAllByRole('button').length).toBe(6)
   })
 
   it('deve expandir e colapsar perguntas ao clicar', async () => {
@@ -21,7 +21,7 @@ describe('FaqSection', () => {
     render(<FaqSection />)
     
     // Encontra o botão do accordion (AccordionTrigger)
-    const question = screen.getByText(/Como funciona o sistema de gestão de pedidos/i)
+    const question = screen.getByText(/Quanto custa o sistema/i)
     expect(question).toBeInTheDocument()
     
     // Tenta clicar se for clicável

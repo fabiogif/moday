@@ -54,16 +54,16 @@ const useCases: UseCase[] = [
 
 export function TestimonialsSection() {
   return (
-    <section id="testimonials" className="py-10 sm:py-14 bg-primary-100 border-t border-primary-200">
+    <section id="testimonials" className="py-10 sm:py-14 bg-snow-deep border-t border-hairline">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mb-6">
-          <p className="text-[11px] uppercase tracking-[0.18em] text-primary-700 font-medium mb-4">
+          <p className="text-[11px] uppercase tracking-[0.18em] text-navy-muted font-semibold mb-4">
             Casos de uso
           </p>
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-zinc-900 mb-4">
+          <h2 className="text-3xl sm:text-4xl font-bold tracking-[-0.02em] text-navy mb-4">
             Como restaurantes usam o Alba Tec no dia a dia
           </h2>
-          <p className="text-lg text-zinc-500 leading-relaxed">
+          <p className="text-lg text-navy-muted leading-relaxed">
             Cenários reais de operação — do salão ao delivery — com o sistema de gestão para
             restaurantes centralizando pedidos, cardápio e indicadores.
           </p>
@@ -73,15 +73,15 @@ export function TestimonialsSection() {
           {useCases.map((item) => (
             <article
               key={item.title}
-              className="rounded-xl border border-zinc-200 bg-primary-50 p-6 hover:border-zinc-300 transition-colors"
+              className="rounded-xl border border-hairline bg-white p-6 hover:border-navy/25 transition-colors"
             >
-              <h3 className="font-semibold text-zinc-900 text-base mb-1">{item.title}</h3>
-              <p className="text-xs text-zinc-500 mb-3">{item.context}</p>
-              <p className="text-sm font-medium text-primary-700 mb-4">{item.outcome}</p>
+              <h3 className="font-semibold text-navy text-base mb-1">{item.title}</h3>
+              <p className="text-xs text-navy-muted mb-3">{item.context}</p>
+              <p className="text-sm font-medium text-navy mb-4">{item.outcome}</p>
               <ul className="space-y-2">
                 {item.points.map((point) => (
-                  <li key={point} className="flex gap-2 text-sm text-zinc-600 leading-relaxed">
-                    <CheckCircle2 className="h-4 w-4 text-primary-600 shrink-0 mt-0.5" aria-hidden />
+                  <li key={point} className="flex gap-2 text-sm text-navy-muted leading-relaxed">
+                    <CheckCircle2 className="h-4 w-4 text-navy shrink-0 mt-0.5" aria-hidden />
                     <span>{point}</span>
                   </li>
                 ))}

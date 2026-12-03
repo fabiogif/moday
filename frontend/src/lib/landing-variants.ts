@@ -9,9 +9,9 @@ export type LandingHeadlineVariant = {
 export const LANDING_HEADLINE_VARIANTS: Record<LandingVariant, LandingHeadlineVariant> = {
   a: {
     id: 'a',
-    title: 'Venda mais e cometa menos erros no seu restaurante',
+    title: 'Pare de perder pedidos e dinheiro no seu restaurante',
     subtitle:
-      'Sistema de gestão para restaurantes com PDV, cardápio e vendas em um só lugar. Sua equipe trabalha mais rápido e você decide com dados reais — não com planilhas.',
+      'O sistema de gestão para restaurantes que junta PDV, cardápio digital e financeiro. Sua equipe atende mais rápido e você sabe, em tempo real, quanto vendeu e quanto sobrou.',
   },
   b: {
     id: 'b',

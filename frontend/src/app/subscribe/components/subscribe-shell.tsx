@@ -8,7 +8,7 @@ import { LandingLightThemeLock } from "@/app/landing/components/landing-light-th
 import { useAuth } from "@/contexts/auth-context"
 
 const footerLinks = [
-  { name: "Recursos", href: "/landing#features" },
+  { name: "Benefícios", href: "/#beneficios" },
   { name: "Planos", href: "/landing#pricing" },
   { name: "FAQ", href: "/landing#faq" },
   { name: "Contato", href: "/landing#contact" },
