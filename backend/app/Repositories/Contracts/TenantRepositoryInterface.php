@@ -28,4 +28,6 @@ interface TenantRepositoryInterface extends BaseRepositoryInterface
     public function findActiveBySlug(string $slug): ?Tenant;
 
     public function createRegisteredTenant(array $data, \App\Models\Plan $plan): Tenant;
+
+    public function nameExists(string $name): bool;
 }

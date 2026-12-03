@@ -20,6 +20,7 @@ class TenantResource extends JsonResource
             'uuid' => $this->uuid,
             'name' => $this->name,
             'slug' => $this->slug,
+            'segment' => $this->segment,
             'email' => $this->email,
             'cnpj' => $this->cnpj,
             'phone' => $this->phone,

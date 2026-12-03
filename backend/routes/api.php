@@ -520,6 +520,10 @@ Route::middleware(['inject.token.cookie:auth_token', 'auth:api', 'tenant.blocked
     // Dashboard
     Route::get('/dashboard', [DashboardApiController::class, 'index'])
         ->middleware(['acl.permission:dashboard.index', 'throttle:read']);
+
+    // Checklist de ativação do restaurante (card do dashboard)
+    Route::get('/onboarding/status', [\App\Http\Controllers\Api\OnboardingApiController::class, 'status'])
+        ->middleware(['acl.permission:dashboard.index', 'throttle:read']);
     
     // Dashboard Metrics (Enhanced)
     Route::prefix('dashboard')->middleware('acl.permission:dashboard.index')->group(function () {

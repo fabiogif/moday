@@ -81,13 +81,19 @@ class TenantRepository extends BaseRepository implements TenantRepositoryInterfa
             ->first();
     }
 
+    public function nameExists(string $name): bool
+    {
+        return $this->entity->where('name', $name)->exists();
+    }
+
     public function createRegisteredTenant(array $data, Plan $plan): Tenant
     {
         /** @var Tenant $tenant */
         $tenant = $this->entity->create([
             'name' => $data['company_name'],
             'email' => $data['company_email'] ?? $data['email'],
-            'cnpj' => BrazilianDocuments::onlyAlphanumeric($data['company_cnpj'] ?? ''),
+            // NULL (não '') quando ausente: '' contaria como CNPJ repetido no índice único.
+            'cnpj' => !empty($data['company_cnpj']) ? BrazilianDocuments::onlyAlphanumeric($data['company_cnpj']) : null,
             'plan_id' => $plan->id,
             'subscription_plan' => $plan->name,
             'is_active' => true,

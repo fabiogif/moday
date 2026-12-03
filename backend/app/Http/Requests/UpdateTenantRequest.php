@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class UpdateTenantRequest extends FormRequest
 {
@@ -22,8 +23,15 @@ class UpdateTenantRequest extends FormRequest
      */
     public function rules(): array
     {
-        return self::fieldRules();
+        $rules = self::fieldRules();
+        // tenants.name é único: renomear para um nome já usado deve dar 422, não erro de banco.
+        $rules['name'] = [...explode('|', $rules['name']), Rule::unique('tenants', 'name')->ignore($this->route('uuid'), 'uuid')];
+
+        return $rules;
     }
+
+    /** Tipos de estabelecimento oferecidos na configuração inicial (tenants.segment; padrão legado 'geral'). */
+    public const SEGMENTS = ['restaurante', 'lanchonete', 'pizzaria', 'hamburgueria', 'bar', 'cafeteria', 'delivery', 'outro'];
 
     /**
      * Regras por campo, reutilizáveis fora do ciclo de request (ex.: validação de etapa do wizard).
@@ -34,6 +42,7 @@ class UpdateTenantRequest extends FormRequest
     {
         return [
             'name' => 'sometimes|required|string|max:255',
+            'segment' => 'sometimes|required|string|in:'.implode(',', self::SEGMENTS),
             'cnpj' => 'sometimes|nullable|string|max:18',
             'email' => 'sometimes|required|email|max:255',
             'phone' => 'sometimes|nullable|string|max:20',
@@ -49,6 +58,8 @@ class UpdateTenantRequest extends FormRequest
             'cover' => 'sometimes|nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'remove_cover' => 'sometimes|boolean',
             'settings' => 'sometimes|array',
+            'settings.onboarding' => 'sometimes|array',
+            'settings.onboarding.menu_published_at' => 'sometimes|date',
             'settings.require_email_verification' => 'sometimes|boolean',
             'settings.delivery_pickup' => 'sometimes|array',
             'settings.delivery_pickup.pickup_enabled' => 'sometimes|boolean',
