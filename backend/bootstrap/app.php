@@ -104,6 +104,9 @@ return Application::configure(basePath: dirname(__DIR__))
             });
         },
     )
+    // Listeners são mapeados explicitamente em EventServiceProvider::$listen; a descoberta
+    // automática do Laravel 11 registrava cada listener uma segunda vez (e-mails/metas em dobro).
+    ->withEvents(discover: false)
     ->withMiddleware(function (Middleware $middleware) {
         // Add CORS middleware FIRST - before everything else
         $middleware->prepend(\App\Http\Middleware\GlobalCorsMiddleware::class);

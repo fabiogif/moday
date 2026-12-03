@@ -1,10 +1,10 @@
 @extends('emails.layouts.brand', [
     'preheader' => $isMigration
-        ? 'Seu plano foi atualizado no DistribTec.'
-        : 'Seu plano foi confirmado no DistribTec.',
+        ? 'Seu plano foi atualizado no '.config('mail.brand.name').'.'
+        : 'Seu plano foi confirmado no '.config('mail.brand.name').'.',
 ])
 
-@section('title', $isMigration ? 'Plano atualizado — DistribTec' : 'Confirmação de plano — DistribTec')
+@section('title', $isMigration ? 'Plano atualizado — '.config('mail.brand.name') : 'Confirmação de plano — '.config('mail.brand.name'))
 @section('heading', $isMigration ? 'Plano atualizado' : 'Plano confirmado')
 @section('subheading', $plan->name)
 

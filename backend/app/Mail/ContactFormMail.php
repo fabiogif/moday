@@ -23,7 +23,7 @@ class ContactFormMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Contato do site DistribTec — '.$this->subjectText,
+            subject: 'Contato do site '.config('mail.brand.name').' — '.$this->subjectText,
             replyTo: [
                 new Address($this->email, $this->fullName),
             ],

@@ -1,9 +1,9 @@
 @extends('emails.layouts.brand', [
-    'preheader' => 'Mensagem da administração DistribTec.',
+    'preheader' => 'Mensagem da administração '.config('mail.brand.name').'.',
 ])
 
-@section('title', $subject ?? 'Mensagem — DistribTec')
-@section('heading', 'DistribTec')
+@section('title', $subject ?? 'Mensagem — '.config('mail.brand.name'))
+@section('heading', config('mail.brand.name'))
 @section('subheading', 'Mensagem da administração')
 
 @section('content')

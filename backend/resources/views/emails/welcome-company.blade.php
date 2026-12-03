@@ -1,9 +1,9 @@
 @extends('emails.layouts.brand', [
-    'preheader' => 'Sua empresa foi cadastrada no DistribTec. Acesse sua conta para começar.',
+    'preheader' => 'Sua empresa foi cadastrada no '.config('mail.brand.name').'. Acesse sua conta para começar.',
 ])
 
-@section('title', 'Bem-vindo ao DistribTec')
-@section('heading', 'Bem-vindo ao DistribTec')
+@section('title', 'Bem-vindo ao '.config('mail.brand.name'))
+@section('heading', 'Bem-vindo ao '.config('mail.brand.name'))
 @section('subheading', 'Cadastro concluído com sucesso')
 
 @section('content')

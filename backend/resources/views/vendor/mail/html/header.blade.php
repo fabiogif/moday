@@ -3,7 +3,7 @@
 <td class="header">
 <a href="{{ $url }}" style="display: inline-block;">
 @php
-    $brandName = config('mail.brand.name', config('app.name', 'DistribTec'));
+    $brandName = config('mail.brand.name', config('app.name', 'Alba Tec'));
     $logoPath = config('mail.brand.logo_path', '/brand/iconfundotranparente.png');
     $logoUrl = rtrim(config('app.frontend_url', config('app.url')), '/') . $logoPath;
 @endphp

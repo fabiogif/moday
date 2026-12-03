@@ -23,7 +23,7 @@ class TrialExpiringTomorrow extends Notification implements ShouldQueue
 
     public function toMail(object $notifiable): MailMessage
     {
-        $brand = config('mail.brand.name', 'DistribTec');
+        $brand = config('mail.brand.name');
         $plansUrl = rtrim(config('app.frontend_url', config('app.url')), '/') . '/subscribe';
 
         return (new MailMessage)

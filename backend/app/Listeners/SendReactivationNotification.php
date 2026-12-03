@@ -18,9 +18,11 @@ class SendReactivationNotification implements ShouldQueue
             return;
         }
 
+        $brand = config('mail.brand.name');
+
         try {
             Mail::raw(
-                "Olá, {$tenant->name}!\n\nSua assinatura do plano {$plan->name} foi reativada com sucesso.\n\nBem-vindo de volta ao DistribTec! Seu acesso completo foi restaurado.",
+                "Olá, {$tenant->name}!\n\nSua assinatura do plano {$plan->name} foi reativada com sucesso.\n\nBem-vindo de volta ao {$brand}! Seu acesso completo foi restaurado.",
                 fn ($m) => $m->to($tenant->email)->subject('Assinatura reativada com sucesso!')
             );
         } catch (\Throwable $e) {

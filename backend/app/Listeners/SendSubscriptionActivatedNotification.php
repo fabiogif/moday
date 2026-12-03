@@ -18,9 +18,11 @@ class SendSubscriptionActivatedNotification implements ShouldQueue
             return;
         }
 
+        $brand = config('mail.brand.name');
+
         try {
             Mail::raw(
-                "Parabéns, {$tenant->name}!\n\nSua assinatura do plano {$plan->name} foi ativada com sucesso.\n\nBem-vindo ao DistribTec! Acesse seu painel para começar.",
+                "Parabéns, {$tenant->name}!\n\nSua assinatura do plano {$plan->name} foi ativada com sucesso.\n\nBem-vindo ao {$brand}! Acesse seu painel para começar.",
                 fn ($m) => $m->to($tenant->email)->subject("Assinatura {$plan->name} ativada!")
             );
         } catch (\Throwable $e) {

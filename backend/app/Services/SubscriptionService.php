@@ -73,7 +73,7 @@ readonly class SubscriptionService
             'success' => true,
             'tenant' => $tenant,
             'plan' => $plan,
-            'message' => 'Assinatura ativada com sucesso! Bem-vindo ao DistribTec.',
+            'message' => 'Assinatura ativada com sucesso! Bem-vindo ao '.config('mail.brand.name').'.',
         ];
     }
 

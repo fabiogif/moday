@@ -22,9 +22,11 @@ class SendCancellationRequestedNotification implements ShouldQueue
             ? "Você continuará tendo acesso ao sistema até {$accessUntil}."
             : 'Você continuará tendo acesso até o fim do ciclo atual.';
 
+        $brand = config('mail.brand.name');
+
         try {
             Mail::raw(
-                "Olá, {$tenant->name}!\n\nRecebemos sua solicitação de cancelamento da assinatura DistribTec.\n\n{$accessLine}\n\nSe mudar de ideia, você pode reativar sua assinatura a qualquer momento antes desta data.\n\nObrigado por usar o DistribTec.",
+                "Olá, {$tenant->name}!\n\nRecebemos sua solicitação de cancelamento da assinatura {$brand}.\n\n{$accessLine}\n\nSe mudar de ideia, você pode reativar sua assinatura a qualquer momento antes desta data.\n\nObrigado por usar o {$brand}.",
                 fn ($m) => $m->to($tenant->email)->subject('Cancelamento de assinatura confirmado')
             );
         } catch (\Throwable $e) {

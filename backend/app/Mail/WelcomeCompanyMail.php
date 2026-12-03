@@ -39,7 +39,7 @@ class WelcomeCompanyMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Bem-vindo ao DistribTec',
+            subject: 'Bem-vindo ao '.config('mail.brand.name'),
             replyTo: [
                 new Address(config('mail.support_to'), config('mail.from.name')),
             ],

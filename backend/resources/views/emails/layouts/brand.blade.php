@@ -1,6 +1,6 @@
 @php
     $brand = config('mail.brand');
-    $brandName = $brand['name'] ?? 'DistribTec';
+    $brandName = $brand['name'] ?? 'Alba Tec';
     $tagline = $brand['tagline'] ?? 'Sistema de Gestão para Distribuidoras';
     $primary = $brand['primary'] ?? '#006A91';
     $primaryDark = $brand['primary_dark'] ?? '#005577';

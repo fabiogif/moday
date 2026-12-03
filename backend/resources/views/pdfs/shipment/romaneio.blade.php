@@ -208,7 +208,7 @@
       </div>
     </div>
   </div>
-  <div class="generated">Gerado em {{ $generatedAt }} · DistribTec</div>
+  <div class="generated">Gerado em {{ $generatedAt }} · {{ config('mail.brand.name') }}</div>
 </div>
 </body>
 </html>
