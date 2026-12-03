@@ -590,6 +590,12 @@ export const endpoints = {
     current: '/api/tenant/current',
     update: '/api/tenant/update',
     validate: '/api/tenant/validate',
+    byUuid: (uuid: string) => `/api/tenant/${uuid}`,
+  },
+
+  // Checklist de ativação (card do dashboard)
+  onboarding: {
+    status: '/api/onboarding/status',
   },
   
   // Relatórios

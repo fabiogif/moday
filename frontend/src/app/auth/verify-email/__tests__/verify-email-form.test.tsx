@@ -22,9 +22,11 @@ jest.mock('sonner', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }))
 
+let mockSearchParams = new URLSearchParams()
+
 jest.mock('next/navigation', () => ({
   useRouter: () => ({ push, replace }),
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => mockSearchParams,
 }))
 
 jest.mock('@/contexts/auth-context', () => ({
@@ -48,6 +50,7 @@ jest.mock('@/lib/auth-storage', () => ({
 
 describe('VerifyEmailForm', () => {
   beforeEach(() => {
+    mockSearchParams = new URLSearchParams()
     jest.clearAllMocks()
     ;(resendVerificationEmail as jest.Mock).mockResolvedValue({ message: 'Código enviado para o seu e-mail.' })
   })
@@ -102,6 +105,14 @@ describe('VerifyEmailForm', () => {
 
     expect(await screen.findByRole('button', { name: /reenviar em 60s/i })).toBeDisabled()
     expect(resendVerificationEmail).toHaveBeenCalledTimes(1)
+  })
+
+  it('não reenvia ao abrir logo após o cadastro (sent=1), só inicia a espera', async () => {
+    mockSearchParams = new URLSearchParams('sent=1')
+    render(<VerifyEmailForm />)
+
+    expect(await screen.findByRole('button', { name: /reenviar em 60s/i })).toBeDisabled()
+    expect(resendVerificationEmail).not.toHaveBeenCalled()
   })
 
   it('permite reenviar o código quando o envio automático falhou', async () => {

@@ -7,27 +7,19 @@ import { useAuth } from '@/contexts/auth-context'
 import { apiClient } from '@/lib/api-client'
 
 export function useAuthSync() {
-  const { token, isAuthenticated, user } = useAuth()
+  const { token, isAuthenticated, isLoading, user } = useAuth()
 
   useEffect(() => {
-    if (process.env.NODE_ENV === 'development') {
+    // Efeitos do layout rodam antes da hidratação do AuthProvider (pai). Sem esta espera,
+    // o primeiro render (isAuthenticated=false) apagava a sessão salva a cada recarga de página.
+    if (isLoading) return
 
-    }
-    
     if (isAuthenticated && token) {
-      // Sincronizar token do AuthContext para o ApiClient
-      if (process.env.NODE_ENV === 'development') {
-
-      }
       apiClient.setToken(token)
     } else {
-      // Limpar token se não estiver autenticado
-      if (process.env.NODE_ENV === 'development') {
-
-      }
       apiClient.clearToken()
     }
-  }, [isAuthenticated, token])
+  }, [isAuthenticated, isLoading, token])
 
   // Forçar recarga do token a cada mudança
   useEffect(() => {

@@ -6,6 +6,7 @@ import { MetricsOverview } from "./components/metrics-overview"
 import { RecentTransactions } from "./components/recent-transactions"
 import { TopProducts } from "./components/top-products"
 import { QuickActions } from "./components/quick-actions"
+import { OnboardingChecklist } from "./components/onboarding-checklist"
 import { RecentReviewsCard } from "./components/recent-reviews-card"
 import { DashboardGreeting } from "./components/dashboard-greeting"
 import { GlobalFilters } from "./components/global-filters"
@@ -45,6 +46,9 @@ export default function Dashboard() {
 
         {/* Main Dashboard Grid */}
         <div className="@container/main space-y-6">
+          {/* Primeiros passos (some quando o primeiro pedido é concluído) */}
+          <OnboardingChecklist />
+
           {/* Top Row - Key Metrics with WebSocket */}
           <MetricsOverview />
 

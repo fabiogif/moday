@@ -24,6 +24,8 @@ interface User {
   tenant?: {
     uuid: string
     name: string
+    slug?: string
+    segment?: string
   }
 }
 
