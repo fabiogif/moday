@@ -10,9 +10,9 @@ Monorepo com múltiplas superfícies:
 
 | Parte | Path | Stack |
 |-------|------|--------|
-| Backend API | `backend_moday/` | Laravel 11 (PHP 8.2), JWT (Tymon) + Sanctum (admin), Eloquent, DomPDF, Reverb |
-| Frontend tenant | `moday_frontend/` | Next.js App Router, React, TypeScript, shadcn/ui |
-| Mobile | `mobile/` e `moday_mobile/` | Dois diretórios de app mobile presentes no repo — confirmar qual é o ativo antes de tratar como referência |
+| Backend API | `backend/` | Laravel 11 (PHP 8.2), JWT (Tymon) + Sanctum (admin), Eloquent, DomPDF, Reverb |
+| Frontend tenant | `frontend/` | Next.js App Router, React, TypeScript, shadcn/ui |
+| Mobile | — | Não há app mobile neste repo (`mobile/` e `moday_mobile/` são cópias antigas fora do git) |
 
 > Marca pública: **Alba Tec** (não "Moday" em telas voltadas ao usuário final).
 

@@ -1,6 +1,6 @@
 # Backend — especificações atuais
 
-Baseado exclusivamente no código em `backend_moday/`.
+Baseado exclusivamente no código em `backend/`.
 
 ## Stack
 

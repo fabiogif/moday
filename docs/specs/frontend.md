@@ -1,6 +1,6 @@
 # Frontend — especificações atuais
 
-Baseado exclusivamente no código em `moday_frontend/`.
+Baseado exclusivamente no código em `frontend/`.
 
 ## Stack
 
