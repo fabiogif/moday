@@ -28,10 +28,17 @@ class TrialExpiredToday extends Notification implements ShouldQueue
 
         return (new MailMessage)
             ->subject("Seu período de teste terminou — {$brand}")
-            ->view('emails.trial-expired', [
-                'brandName' => $brand,
+            ->view('emails.trial', [
+                'preheader' => "Escolha um plano para continuar usando o {$brand}. Seus dados ficam guardados por 30 dias.",
+                'heading' => 'Seu período de teste terminou',
+                'subheading' => 'Escolha um plano e continue de onde parou',
                 'userName' => $notifiable->name,
-                'tenantName' => $this->tenant->name,
+                'intro' => 'O teste gratuito do <strong>' . e($this->tenant->name) . '</strong> no ' . e($brand) . ' chegou ao fim. Para seguir recebendo pedidos e acessando o painel, basta escolher um plano.',
+                'infoRows' => [
+                    '<strong>Seus dados estão seguros.</strong>',
+                    'Cardápio, pedidos e clientes ficam guardados por 30 dias. Ao assinar, tudo volta exatamente como estava.',
+                ],
+                'ctaLabel' => 'Escolher plano e reativar',
                 'plansUrl' => $plansUrl,
             ]);
     }

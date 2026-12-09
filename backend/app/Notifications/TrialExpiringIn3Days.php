@@ -27,14 +27,20 @@ class TrialExpiringIn3Days extends Notification implements ShouldQueue
         $plansUrl = rtrim(config('app.frontend_url', config('app.url')), '/') . '/subscribe';
 
         return (new MailMessage)
-            ->subject('Seu período de teste expira em 3 dias')
-            ->greeting('Olá, ' . $notifiable->name . '!')
-            ->line('Seu período de teste gratuito de 7 dias está chegando ao fim.')
-            ->line("**Você ainda tem 3 dias** para aproveitar os recursos do {$brand}.")
-            ->line('Para continuar sem interrupções, escolha um plano.')
-            ->action('Ver planos', $plansUrl)
-            ->line('Ao assinar, você mantém acesso contínuo, suporte e atualizações.')
-            ->salutation('Equipe ' . $brand);
+            ->subject("Seu período de teste termina em 3 dias — {$brand}")
+            ->view('emails.trial', [
+                'preheader' => 'Faltam 3 dias de teste. Escolha um plano e continue sem interrupções.',
+                'heading' => 'Faltam 3 dias de teste',
+                'subheading' => 'Garanta seu plano sem interromper as vendas',
+                'userName' => $notifiable->name,
+                'intro' => 'O teste gratuito do <strong>' . e($this->tenant->name) . '</strong> no ' . e($brand) . ' termina em <strong>3 dias</strong>. Escolha um plano agora e continue sem nenhuma interrupção.',
+                'infoRows' => [
+                    '<strong>Ao assinar, você mantém:</strong>',
+                    'Cardápio, pedidos e clientes exatamente como estão, além de suporte e atualizações contínuas.',
+                ],
+                'ctaLabel' => 'Ver planos',
+                'plansUrl' => $plansUrl,
+            ]);
     }
 
     public function toArray(object $notifiable): array

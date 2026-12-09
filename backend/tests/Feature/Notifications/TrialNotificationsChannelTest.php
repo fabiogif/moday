@@ -34,16 +34,18 @@ class TrialNotificationsChannelTest extends TestCase
     }
 
     #[Test]
-    public function trial_expired_mail_uses_brand_layout_and_subscribe_link(): void
+    public function trial_mails_use_brand_layout_and_subscribe_link(): void
     {
         config(['app.frontend_url' => 'https://app.test']);
-        $tenant = Tenant::factory()->create(['name' => 'Cantina Teste']);
+        $tenant = Tenant::factory()->create(['name' => 'Cantina <b>Teste</b>']);
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
 
-        $html = (string) (new TrialExpiredToday($tenant))->toMail($user)->render();
+        foreach ([TrialExpiredToday::class, TrialExpiringIn3Days::class, TrialExpiringTomorrow::class] as $class) {
+            $html = (string) (new $class($tenant))->toMail($user)->render();
 
-        $this->assertStringContainsString('https://app.test/subscribe', $html);
-        $this->assertStringContainsString('Cantina Teste', $html);
-        $this->assertStringContainsString('email-container', $html);
+            $this->assertStringContainsString('https://app.test/subscribe', $html, $class);
+            $this->assertStringContainsString('Cantina &lt;b&gt;Teste&lt;/b&gt;', $html, $class);
+            $this->assertStringContainsString('email-container', $html, $class);
+        }
     }
 }
