@@ -116,8 +116,10 @@ export function useSubscription() {
     setLoading(true)
     setError(null)
     try {
-      const res = await apiClient.get<SubscriptionInvoice[]>(endpoints.subscription.invoices)
-      return res?.data ?? []
+      // Backend devolve paginador Laravel ({ current_page, data: [...] })
+      const res = await apiClient.get<{ data?: SubscriptionInvoice[] } | SubscriptionInvoice[]>(endpoints.subscription.invoices)
+      const payload = res?.data
+      return Array.isArray(payload) ? payload : payload?.data ?? []
     } catch (err: any) {
       // 404/rota ausente: não quebra a UI — lista vazia
       if (err?.status === 404) {
