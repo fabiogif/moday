@@ -66,9 +66,11 @@ export default function BillingPage() {
   useEffect(() => {
     async function load() {
       try {
+        // trial-status fica em cache desde o login; billing precisa do estado atual (plano, período)
         const [plansRes, invoiceList] = await Promise.all([
           apiClient.get<PlanWithDetails[]>("/api/subscription/plans"),
           fetchInvoices(),
+          refreshTrialStatus(),
         ])
         setPlans(plansRes?.data ?? [])
         setInvoices(invoiceList)
