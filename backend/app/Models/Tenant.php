@@ -317,6 +317,7 @@ class Tenant extends Model
             'is_expiring_soon'     => $this->isTrialExpiringSoon(),
             'needs_payment'        => !$this->isOnFreePlan() && $this->account_status !== 'active',
             'account_status'       => $this->account_status,
+            'plan_id'              => $this->plan_id,
             'is_delinquent'        => $this->isDelinquent(),
             'is_suspended'         => $this->isSuspended(),
             'is_cancelled'         => $this->isCancelled(),

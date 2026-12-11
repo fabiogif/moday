@@ -38,6 +38,7 @@ export interface TrialStatus {
   is_expiring_soon?: boolean
   needs_payment: boolean
   account_status?: string
+  plan_id?: number | null
 }
 
 interface AuthContextType {
