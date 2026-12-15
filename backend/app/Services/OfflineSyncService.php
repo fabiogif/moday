@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\PaymentMethod;
+use App\Repositories\Contracts\TableRepositoryInterface;
 use App\Services\Sale\SaleOrderService;
 use Illuminate\Support\Facades\Log;
 
@@ -10,7 +11,48 @@ class OfflineSyncService
 {
     public function __construct(
         private readonly SaleOrderService $saleOrderService,
+        private readonly OrderService $orderService,
+        private readonly TableRepositoryInterface $tableRepository,
     ) {}
+
+    /**
+     * Persiste um lote de pedidos de restaurante feitos offline no app.
+     * Cada pedido falha sozinho; o resultado por local_id permite ao app limpar a fila.
+     */
+    public function pushRestaurantOrders(int $tenantId, array $orders): array
+    {
+        $results = [];
+
+        foreach ($orders as $orderData) {
+            $localId = $orderData['local_id'];
+            $tableId = isset($orderData['table_id']) ? (int) $orderData['table_id'] : null;
+
+            try {
+                if ($tableId) {
+                    if (!$this->tableRepository->findForTenant($tableId, $tenantId)) {
+                        throw new \DomainException('Mesa inválida.');
+                    }
+                }
+
+                $order = $this->orderService->createOfflineOrder(
+                    $tenantId,
+                    $orderData['items'],
+                    $tableId,
+                    $orderData['notes'] ?? null,
+                    $orderData['created_at'] ?? null,
+                );
+
+                $results[] = ['local_id' => $localId, 'success' => true, 'remote_id' => (string) $order->id];
+            } catch (\DomainException $e) {
+                $results[] = ['local_id' => $localId, 'success' => false, 'error' => $e->getMessage()];
+            } catch (\Throwable $e) {
+                Log::error('Offline order push failed', ['local_id' => $localId, 'error' => $e->getMessage()]);
+                $results[] = ['local_id' => $localId, 'success' => false, 'error' => 'Erro interno ao processar pedido.'];
+            }
+        }
+
+        return $results;
+    }
 
     /**
      * Persists a batch of offline-queued B2B sale orders.

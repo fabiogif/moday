@@ -33,6 +33,14 @@ class TableRepository extends BaseRepository implements TableRepositoryInterface
         return $this->entity->where('identify', $identify)->get();
     }
 
+    public function findForTenant(int $id, int $tenantId): ?Table
+    {
+        return $this->entity->newQuery()
+            ->where('id', $id)
+            ->where('tenant_id', $tenantId)
+            ->first();
+    }
+
     public function getTableByUuid(string $uuid)
     {
         return $this->entity->where('uuid', $uuid)->first();

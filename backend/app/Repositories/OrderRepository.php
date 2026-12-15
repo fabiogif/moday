@@ -64,6 +64,11 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
             ->first();
     }
 
+    public function setPlacedAt(int $orderId, \Carbon\CarbonInterface $placedAt): void
+    {
+        $this->entity->newQuery()->whereKey($orderId)->update(['created_at' => $placedAt]);
+    }
+
     public function registerProductsOrder(int $orderId, array $products)
     {
         $order = $this->entity->find($orderId);

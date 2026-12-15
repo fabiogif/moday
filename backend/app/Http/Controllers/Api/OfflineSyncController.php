@@ -4,25 +4,19 @@ namespace App\Http\Controllers\Api;
 
 use App\Classes\ApiResponseClass;
 use App\Http\Requests\Api\OfflineSyncRequest;
+use App\Http\Requests\Api\PushOfflineOrdersRequest;
 use App\Models\Category;
-use App\Models\Order;
-use App\Models\OrderProduct;
 use App\Models\Product;
 use App\Models\Table;
 use App\Services\AuthTenantService;
 use App\Services\OfflineSyncService;
-use App\Services\OrderService;
-use Illuminate\Http\{JsonResponse, Request, Response};
+use Illuminate\Http\{JsonResponse, Request};
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 
 class OfflineSyncController extends Controller
 {
     public function __construct(
-        protected OrderService $orderService,
         protected AuthTenantService $authTenantService,
         protected OfflineSyncService $offlineSyncService,
     ) {}
@@ -105,69 +99,13 @@ class OfflineSyncController extends Controller
     }
 
     /**
-     * Receives a batch of offline orders and persists them (legacy POS endpoint).
+     * POST /api/offline/orders — lote de pedidos de restaurante feitos offline no app.
      */
-    public function pushOrders(Request $request): JsonResponse
+    public function pushOrders(PushOfflineOrdersRequest $request): JsonResponse
     {
-        $tenantId = Auth::user()->tenant_id;
-        $orders   = $request->input('orders', []);
-        $results  = [];
+        [, $tenantId] = $this->authTenantService->requireAuthenticatedTenant();
 
-        foreach ($orders as $orderData) {
-            $localId = $orderData['local_id'] ?? null;
-
-            try {
-                $result = DB::transaction(function () use ($orderData, $tenantId) {
-                    $tableId = $orderData['table_id'] ?? null;
-
-                    if ($tableId) {
-                        $table = Table::where('id', $tableId)->where('tenant_id', $tenantId)->first();
-
-                        if ($table && $table->status === 'occupied') {
-                            return ['success' => false, 'error' => 'Mesa já está ocupada.', 'conflict' => 'table_occupied'];
-                        }
-                    }
-
-                    $order = Order::create([
-                        'uuid'       => Str::uuid(),
-                        'tenant_id'  => $tenantId,
-                        'table_id'   => $tableId,
-                        'status'     => 'pending',
-                        'total'      => $orderData['total'] ?? 0,
-                        'notes'      => $orderData['notes'] ?? null,
-                        'created_at' => isset($orderData['created_at'])
-                            ? \Carbon\Carbon::createFromTimestampMs($orderData['created_at'])
-                            : now(),
-                    ]);
-
-                    foreach ($orderData['items'] ?? [] as $item) {
-                        $product = Product::find($item['product_id']);
-
-                        if ($product && !$product->is_active) {
-                            Log::info('Offline order: inactive product included', [
-                                'product_id' => $item['product_id'],
-                                'order_id'   => $order->id,
-                            ]);
-                        }
-
-                        OrderProduct::create([
-                            'order_id'   => $order->id,
-                            'product_id' => $item['product_id'],
-                            'quantity'   => $item['quantity'],
-                            'price'      => $item['unit_price'],
-                            'notes'      => $item['notes'] ?? null,
-                        ]);
-                    }
-
-                    return ['success' => true, 'remote_id' => (string) $order->id];
-                });
-
-                $results[] = array_merge(['local_id' => $localId], $result);
-            } catch (\Exception $e) {
-                Log::error('Offline order push failed', ['local_id' => $localId, 'error' => $e->getMessage()]);
-                $results[] = ['local_id' => $localId, 'success' => false, 'error' => 'Erro interno ao processar pedido.'];
-            }
-        }
+        $results = $this->offlineSyncService->pushRestaurantOrders($tenantId, $request->validated()['orders']);
 
         return response()->json(['results' => $results]);
     }
