@@ -63,4 +63,7 @@ interface OrderRepositoryInterface
 
     public function getOrdersByClientIdWithRelations(int $clientId): \Illuminate\Support\Collection;
 
+
+    /** Grava o horário real de um pedido feito offline (created_at não é fillable). */
+    public function setPlacedAt(int $orderId, \Carbon\CarbonInterface $placedAt): void;
 }

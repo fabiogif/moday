@@ -293,7 +293,7 @@ Route::middleware(['inject.token.cookie:auth_token', 'auth:api', 'tenant.blocked
     // Offline Sync (app mobile / campo)
     Route::prefix('offline')->group(function () {
         Route::get('/snapshot', [OfflineSyncController::class, 'snapshot'])->middleware('throttle:read');
-        Route::post('/orders', [OfflineSyncController::class, 'pushOrders'])->middleware('throttle:critical');
+        Route::post('/orders', [OfflineSyncController::class, 'pushOrders'])->middleware(['acl.permission:orders.store', 'throttle:critical', 'plan.order_limit']);
         // B2B field app sync
         Route::get('/status', [OfflineSyncController::class, 'status'])->middleware('throttle:read');
         Route::post('/sync', [OfflineSyncController::class, 'sync'])->middleware(['acl.permission:sale-orders.store', 'throttle:critical']);

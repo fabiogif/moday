@@ -13,6 +13,7 @@ use App\Repositories\Contracts\{OrderRepositoryInterface,
 use App\Repositories\Contracts\PaginateRepositoryInterface;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 
@@ -140,6 +141,87 @@ readonly class OrderService
        }
 
        return $order;
+    }
+
+    /** Pedido feito offline só mantém o horário original se tiver até 7 dias (evita retroagir o limite mensal). */
+    private const OFFLINE_MAX_AGE_DAYS = 7;
+
+    /**
+     * Cria um pedido vindo do app offline. Preço e total vêm sempre do banco; produtos
+     * só do próprio tenant. Linhas repetidas do mesmo produto são somadas.
+     *
+     * @param array<int, array{product_id:int, quantity:int}> $items
+     * @throws \DomainException produto inexistente ou de outro tenant
+     */
+    public function createOfflineOrder(int $tenantId, array $items, ?int $tableId = null, ?string $comment = null, ?int $placedAtMs = null): Order
+    {
+        $quantities = [];
+        foreach ($items as $item) {
+            $productId = (int) $item['product_id'];
+            $quantities[$productId] = ($quantities[$productId] ?? 0) + (int) $item['quantity'];
+        }
+
+        $products = $this->productRepositoryInterface->getByIdsForTenant($tenantId, array_keys($quantities));
+        if ($products->count() !== count($quantities)) {
+            throw new \DomainException('Pedido contém produto inválido.');
+        }
+
+        $productsOrder = [];
+        foreach ($quantities as $productId => $qty) {
+            $product = $products[$productId];
+            if (!$product->is_active) {
+                Log::info('Offline order: inactive product included', ['product_id' => $productId]);
+            }
+            $productsOrder[] = ['id' => $productId, 'qty' => $qty, 'price' => (float) $product->price];
+        }
+
+        $initialStatus = $this->resolveInitialStatus($tenantId);
+        $placedAt = $this->resolveOfflinePlacedAt($placedAtMs);
+
+        $order = DB::transaction(function () use ($tenantId, $tableId, $comment, $productsOrder, $initialStatus, $placedAt) {
+            $order = $this->orderRepositoryInterface->createNewOrder(
+                identify: $this->getIdentifyOrder(),
+                total: $this->getTotalOrder($productsOrder),
+                status: $initialStatus?->name ?? 'Em Preparo',
+                tenantId: $tenantId,
+                comment: $comment,
+                tableId: $tableId,
+                orderStatusId: $initialStatus?->id,
+            );
+            $this->orderRepositoryInterface->registerProductsOrder($order->id, $productsOrder);
+
+            if ($placedAt) {
+                $this->orderRepositoryInterface->setPlacedAt($order->id, $placedAt);
+            }
+
+            return $order;
+        });
+
+        $this->cacheService->invalidateOrderCache($tenantId);
+
+        try {
+            \App\Events\OrderCreated::dispatch($order);
+            $this->dispatchDashboardUpdate($tenantId);
+        } catch (\Exception $e) {
+            Log::warning('Failed to broadcast OrderCreated event: ' . $e->getMessage());
+        }
+
+        return $order->fresh();
+    }
+
+    private function resolveOfflinePlacedAt(?int $placedAtMs): ?Carbon
+    {
+        if (!$placedAtMs) {
+            return null;
+        }
+
+        $placedAt = Carbon::createFromTimestampMs($placedAtMs)->setTimezone(config('app.timezone'));
+
+        if ($placedAt->isFuture() || $placedAt->lt(now()->subDays(self::OFFLINE_MAX_AGE_DAYS))) {
+            return null;
+        }
+
+        return $placedAt;
     }
 
     private function getIdentifyOrder(int $qtyCaraceters = 8): string

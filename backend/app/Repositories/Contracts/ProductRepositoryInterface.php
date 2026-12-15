@@ -24,6 +24,9 @@ interface  ProductRepositoryInterface extends BaseRepositoryInterface
     public function getStats(int $tenantId): array;
     public function findBySku(string $sku, int $tenantId): ?\App\Models\Product;
 
+    /** Produtos do tenant com os ids informados, indexados por id. */
+    public function getByIdsForTenant(int $tenantId, array $ids): \Illuminate\Support\Collection;
+
     public function findByBarcode(string $barcode, int $tenantId): ?\App\Models\Product;
 
     /**

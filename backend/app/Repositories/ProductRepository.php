@@ -191,6 +191,15 @@ class ProductRepository extends BaseRepository implements ProductRepositoryInter
         ];
     }
 
+    public function getByIdsForTenant(int $tenantId, array $ids): \Illuminate\Support\Collection
+    {
+        return $this->entity->newQuery()
+            ->where('tenant_id', $tenantId)
+            ->whereIn('id', $ids)
+            ->get()
+            ->keyBy('id');
+    }
+
     public function findBySku(string $sku, int $tenantId): ?Product
     {
         return $this->entity->newQuery()
