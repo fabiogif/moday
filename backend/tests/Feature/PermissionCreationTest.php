@@ -34,6 +34,8 @@ class PermissionCreationTest extends TestCase
             'tenant_id' => $this->tenant->id
         ]);
 
+        $this->grantFullAccess($this->user, $this->tenant);
+
         $this->token = auth('api')->login($this->user);
     }
 
@@ -86,6 +88,8 @@ class PermissionCreationTest extends TestCase
     #[Test]
     public function permission_creation_requires_authentication()
     {
+        $this->app['auth']->forgetGuards();
+
         $permissionData = [
             'name' => 'Test Permission',
             'module' => 'test',

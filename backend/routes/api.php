@@ -352,11 +352,11 @@ Route::middleware(['inject.token.cookie:auth_token', 'auth:api', 'tenant.blocked
     
 
     // Usuários
-    Route::get('/user', [UserApiController::class , 'index'])->middleware('throttle:read');
-    Route::get('/user/{user}', [UserApiController::class , 'show'])->middleware('throttle:read');
-    Route::post('/user', [UserApiController::class , 'store'])->middleware(['throttle:critical', 'plan.user_limit']);
-    Route::put('/user/{user}', [UserApiController::class , 'update'])->middleware('throttle:critical');
-    Route::delete('/user/{user}', [UserApiController::class , 'destroy'])->middleware('throttle:critical');
+    Route::get('/user', [UserApiController::class , 'index'])->middleware(['acl.permission:users.index', 'throttle:read']);
+    Route::get('/user/{user}', [UserApiController::class , 'show'])->middleware(['acl.permission:users.show', 'throttle:read']);
+    Route::post('/user', [UserApiController::class , 'store'])->middleware(['acl.permission:users.create', 'throttle:critical', 'plan.user_limit']);
+    Route::put('/user/{user}', [UserApiController::class , 'update'])->middleware(['acl.permission:users.update', 'throttle:critical']);
+    Route::delete('/user/{user}', [UserApiController::class , 'destroy'])->middleware(['acl.permission:users.delete', 'throttle:critical']);
 
     // Clientes (protegidas por autenticação + ACL)
     Route::get('/client', [ClientApiController::class, 'index'])->middleware(['acl.permission:clients.index', 'throttle:sync']);
@@ -595,45 +595,45 @@ Route::middleware(['inject.token.cookie:auth_token', 'auth:api', 'tenant.blocked
 
     // Perfis
     Route::prefix('profiles')->group(function () {
-        Route::get('/', [ProfileApiController::class, 'index'])->middleware('throttle:read');
-        Route::post('/', [ProfileApiController::class, 'store'])->middleware('throttle:critical');
-        Route::get('/{profile}', [ProfileApiController::class, 'show'])->middleware('throttle:read');
-        Route::put('/{profile}', [ProfileApiController::class, 'update'])->middleware('throttle:critical');
-        Route::delete('/{profile}', [ProfileApiController::class, 'destroy'])->middleware('throttle:critical');
+        Route::get('/', [ProfileApiController::class, 'index'])->middleware(['acl.permission:profiles.index', 'throttle:read']);
+        Route::post('/', [ProfileApiController::class, 'store'])->middleware(['acl.permission:profiles.store', 'throttle:critical']);
+        Route::get('/{profile}', [ProfileApiController::class, 'show'])->middleware(['acl.permission:profiles.show', 'throttle:read']);
+        Route::put('/{profile}', [ProfileApiController::class, 'update'])->middleware(['acl.permission:profiles.update', 'throttle:critical']);
+        Route::delete('/{profile}', [ProfileApiController::class, 'destroy'])->middleware(['acl.permission:profiles.destroy', 'throttle:critical']);
         
         // Gerenciar permissões do perfil
-        Route::get('/{profile}/permissions', [PermissionProfileApiController::class, 'getProfilePermissions'])->middleware('throttle:read');
-        Route::get('/{profile}/permissions/available', [PermissionProfileApiController::class, 'getAvailablePermissionsForProfile'])->middleware('throttle:read');
-        Route::post('/{profile}/permissions', [PermissionProfileApiController::class, 'attachPermissionToProfile'])->middleware('throttle:critical');
-        Route::delete('/{profile}/permissions/{permission}', [PermissionProfileApiController::class, 'detachPermissionFromProfile'])->middleware('throttle:critical');
-        Route::put('/{profile}/permissions/sync', [PermissionProfileApiController::class, 'syncPermissionsForProfile'])->middleware('throttle:critical');
+        Route::get('/{profile}/permissions', [PermissionProfileApiController::class, 'getProfilePermissions'])->middleware(['acl.permission:profiles.show', 'throttle:read']);
+        Route::get('/{profile}/permissions/available', [PermissionProfileApiController::class, 'getAvailablePermissionsForProfile'])->middleware(['acl.permission:profiles.show', 'throttle:read']);
+        Route::post('/{profile}/permissions', [PermissionProfileApiController::class, 'attachPermissionToProfile'])->middleware(['acl.permission:profiles.assign-permissions', 'throttle:critical']);
+        Route::delete('/{profile}/permissions/{permission}', [PermissionProfileApiController::class, 'detachPermissionFromProfile'])->middleware(['acl.permission:profiles.assign-permissions', 'throttle:critical']);
+        Route::put('/{profile}/permissions/sync', [PermissionProfileApiController::class, 'syncPermissionsForProfile'])->middleware(['acl.permission:profiles.assign-permissions', 'throttle:critical']);
     });
 
     // Permissões
     Route::prefix('permissions')->group(function () {
-        Route::get('/', [PermissionApiController::class, 'index'])->middleware('throttle:read');
-        Route::post('/', [PermissionApiController::class, 'store'])->middleware('throttle:critical');
-        Route::get('/{id}', [PermissionApiController::class, 'show'])->middleware('throttle:read');
-        Route::put('/{id}', [PermissionApiController::class, 'update'])->middleware('throttle:critical');
-        Route::delete('/{id}', [PermissionApiController::class, 'destroy'])->middleware('throttle:critical');
-        Route::get('/{id}/usage', [PermissionApiController::class, 'checkUsage'])->middleware('throttle:read');
-        Route::get('/{id}/profiles', [PermissionProfileApiController::class, 'getPermissionProfiles'])->middleware('throttle:read');
+        Route::get('/', [PermissionApiController::class, 'index'])->middleware(['acl.permission:permissions.index', 'throttle:read']);
+        Route::post('/', [PermissionApiController::class, 'store'])->middleware(['acl.permission:permissions.store', 'throttle:critical']);
+        Route::get('/{id}', [PermissionApiController::class, 'show'])->middleware(['acl.permission:permissions.show', 'throttle:read']);
+        Route::put('/{id}', [PermissionApiController::class, 'update'])->middleware(['acl.permission:permissions.update', 'throttle:critical']);
+        Route::delete('/{id}', [PermissionApiController::class, 'destroy'])->middleware(['acl.permission:permissions.destroy', 'throttle:critical']);
+        Route::get('/{id}/usage', [PermissionApiController::class, 'checkUsage'])->middleware(['acl.permission:permissions.show', 'throttle:read']);
+        Route::get('/{id}/profiles', [PermissionProfileApiController::class, 'getPermissionProfiles'])->middleware(['acl.permission:permissions.show', 'throttle:read']);
     });
 
     // Profile (alias para profiles)
     Route::prefix('profile')->group(function () {
-        Route::get('/', [ProfileApiController::class, 'index'])->middleware('throttle:read');
-        Route::post('/', [ProfileApiController::class, 'store'])->middleware('throttle:critical');
-        Route::get('/{id}', [ProfileApiController::class, 'show'])->middleware('throttle:read');
-        Route::put('/{id}', [ProfileApiController::class, 'update'])->middleware('throttle:critical');
-        Route::delete('/{id}', [ProfileApiController::class, 'destroy'])->middleware('throttle:critical');
+        Route::get('/', [ProfileApiController::class, 'index'])->middleware(['acl.permission:profiles.index', 'throttle:read']);
+        Route::post('/', [ProfileApiController::class, 'store'])->middleware(['acl.permission:profiles.store', 'throttle:critical']);
+        Route::get('/{id}', [ProfileApiController::class, 'show'])->middleware(['acl.permission:profiles.show', 'throttle:read']);
+        Route::put('/{id}', [ProfileApiController::class, 'update'])->middleware(['acl.permission:profiles.update', 'throttle:critical']);
+        Route::delete('/{id}', [ProfileApiController::class, 'destroy'])->middleware(['acl.permission:profiles.destroy', 'throttle:critical']);
         
         // Gerenciar permissões do perfil
-        Route::get('/{id}/permissions', [PermissionProfileApiController::class, 'getProfilePermissions'])->middleware('throttle:read');
-        Route::get('/{id}/permissions/available', [PermissionProfileApiController::class, 'getAvailablePermissionsForProfile'])->middleware('throttle:read');
-        Route::post('/{id}/permissions', [PermissionProfileApiController::class, 'attachPermissionToProfile'])->middleware('throttle:critical');
-        Route::delete('/{id}/permissions/{permissionId}', [PermissionProfileApiController::class, 'detachPermissionFromProfile'])->middleware('throttle:critical');
-        Route::put('/{id}/permissions/sync', [PermissionProfileApiController::class, 'syncPermissionsForProfile'])->middleware('throttle:critical');
+        Route::get('/{id}/permissions', [PermissionProfileApiController::class, 'getProfilePermissions'])->middleware(['acl.permission:profiles.show', 'throttle:read']);
+        Route::get('/{id}/permissions/available', [PermissionProfileApiController::class, 'getAvailablePermissionsForProfile'])->middleware(['acl.permission:profiles.show', 'throttle:read']);
+        Route::post('/{id}/permissions', [PermissionProfileApiController::class, 'attachPermissionToProfile'])->middleware(['acl.permission:profiles.assign-permissions', 'throttle:critical']);
+        Route::delete('/{id}/permissions/{permissionId}', [PermissionProfileApiController::class, 'detachPermissionFromProfile'])->middleware(['acl.permission:profiles.assign-permissions', 'throttle:critical']);
+        Route::put('/{id}/permissions/sync', [PermissionProfileApiController::class, 'syncPermissionsForProfile'])->middleware(['acl.permission:profiles.assign-permissions', 'throttle:critical']);
     });
 
     // Formas de Pagamento

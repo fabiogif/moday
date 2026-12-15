@@ -325,6 +325,7 @@ class PlanRestrictionsTest extends TestCase
         $this->tenant->plan_id = $this->planGratis->id;
         $this->tenant->save();
         $this->tenant->refresh();
+        $this->grantFullAccess($this->user, $this->tenant);
 
         // Já existe 1 usuário (criado no setUp)
         $this->assertEquals(1, User::where('tenant_id', $this->tenant->id)->where('is_active', true)->count());
@@ -354,6 +355,7 @@ class PlanRestrictionsTest extends TestCase
         $this->tenant->plan_id = $this->planBasico->id;
         $this->tenant->save();
         $this->tenant->refresh();
+        $this->grantFullAccess($this->user, $this->tenant);
 
         // Criar 4 usuários adicionais (total 5 com o do setUp)
         User::factory()->count(4)->create([
@@ -388,6 +390,7 @@ class PlanRestrictionsTest extends TestCase
         $this->tenant->plan_id = $this->planPremium->id;
         $this->tenant->save();
         $this->tenant->refresh();
+        $this->grantFullAccess($this->user, $this->tenant);
 
         // Criar 20 usuários (além do usuário do setUp)
         User::factory()->count(20)->create([
@@ -425,6 +428,7 @@ class PlanRestrictionsTest extends TestCase
         $this->tenant->plan_id = $this->planGratis->id;
         $this->tenant->save();
         $this->tenant->refresh();
+        $this->grantFullAccess($this->user, $this->tenant);
 
         // Desativar o usuário existente
         $this->user->is_active = false;
