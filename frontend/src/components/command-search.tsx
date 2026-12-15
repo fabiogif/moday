@@ -128,7 +128,7 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
   const router = useRouter()
   const commandRef = React.useRef<HTMLDivElement>(null)
   const { user } = useAuth()
-  const tenantSlug = (user as any)?.tenant?.slug || "empresa-dev"
+  const tenantSlug = user?.tenant?.slug
 
   const searchItems: SearchItem[] = [
     // Painéis
@@ -140,7 +140,7 @@ export function CommandSearch({ open, onOpenChange }: CommandSearchProps) {
     { title: "Abrir PDV", url: "/pdv", group: "Ações rápidas", icon: MonitorSmartphone },
     { title: "Financeiro", url: "/financial/dashboard", group: "Ações rápidas", icon: Wallet },
     { title: "Gerar Relatório", url: "/reports", group: "Ações rápidas", icon: FileBarChart },
-    { title: "Cardápio (loja pública)", url: `/store/${tenantSlug}`, group: "Ações rápidas", icon: UtensilsCrossed },
+    { title: "Cardápio (loja pública)", url: tenantSlug ? `/store/${tenantSlug}` : "/settings/company", group: "Ações rápidas", icon: UtensilsCrossed },
     { title: "Marketing / Cupons", url: "/marketing/coupons", group: "Ações rápidas", icon: Megaphone },
 
     // Gestão

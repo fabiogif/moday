@@ -420,7 +420,7 @@ class SaleOrderApiController extends Controller
             $ics = implode("\r\n", [
                 'BEGIN:VCALENDAR',
                 'VERSION:2.0',
-                'PRODID:-//DistribTec//EN',
+                'PRODID:-//Alba Tec//EN',
                 'BEGIN:VEVENT',
                 "DTSTART:{$start}",
                 "DTEND:{$end}",

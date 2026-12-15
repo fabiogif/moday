@@ -1,6 +1,6 @@
 # Frontend — especificações atuais
 
-Baseado exclusivamente no código em `moday_frontend/`.
+Baseado exclusivamente no código em `frontend/`.
 
 ## Stack
 
@@ -77,6 +77,14 @@ Admin: `admin-api-client.ts` (`adminApi`, chama `/api/admin{endpoint}`) + `admin
 
 - Admin: fluxo isolado (`AdminAuthProvider`, `admin-token`), sem middleware Next — proteção só client-side
 - Loja Pública: `ClientAuthProvider` (`src/contexts/client-auth-context.tsx`) com sessão isolada por loja (`localStorage['client-token:${slug}']`), impedindo vazamento de login entre tenants
+
+## Cadastro e ativação
+
+- Etapa 1 `src/app/auth/register` — nome, e-mail, senha (mín. `PASSWORD_MIN_LENGTH`), sem confirmação de senha, CNPJ ou plano; `?plan=` da landing é repassado. Sucesso → `/auth/verify-email?next=/onboarding/setup&sent=1` (`sent=1` evita o reenvio automático que batia no cooldown 429).
+- Etapa 2 `src/app/onboarding/setup` — nome do restaurante, tipo (`RESTAURANT_SEGMENTS` em `lib/onboarding.ts`, espelho do backend), telefone opcional; atualiza `user.tenant` (nome/slug/segment) na sessão.
+- Checklist `dashboard/components/onboarding-checklist.tsx` (`GET /api/onboarding/status`); passos/links em `ONBOARDING_STEPS`. Some quando o primeiro pedido é concluído.
+- Analytics do funil: `lib/funnel-analytics.ts` sobre `lib/gtag.ts` (mesmo envio da landing; depende só do gtag carregado por `GoogleAnalyticsHead`). Eventos: `registration_started`, `registration_completed`, `trial_started`, `restaurant_setup_completed`, `first_product_created`, `menu_published`, `first_order_received`, `first_order_completed`. Marcos usam linha de base por navegador (`syncFunnelMilestones`) — contagem aproximada entre dispositivos. `subscription_converted` **não** é disparado no frontend: o ponto certo é a confirmação de pagamento no backend (webhook Mercado Pago / `SubscriptionService::activate*`), via Measurement Protocol — pendente.
+- `useAuthSync` só sincroniza depois que o `AuthProvider` terminou de hidratar (`isLoading`); antes disso, recarregar qualquer página do painel apagava a sessão.
 
 ## Contato de Pedidos (Snapshot)
 

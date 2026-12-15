@@ -32,10 +32,10 @@ describe('LandingPageContent', () => {
     render(<LandingPageContent />)
 
     expect(
-      screen.getByText(/Venda mais e cometa menos erros no seu restaurante/i)
+      screen.getByText(/Pare de perder pedidos e dinheiro no seu restaurante/i)
     ).toBeInTheDocument()
     expect(
-      screen.getByText(/Métricas e gráficos que mostram o pulso do negócio/i)
+      screen.getByText(/O que muda no seu restaurante/i)
     ).toBeInTheDocument()
 
     await waitFor(() => {
@@ -43,15 +43,18 @@ describe('LandingPageContent', () => {
     })
   })
 
-  it('deve renderizar sinais de confiança honestos no hero', () => {
+  it('deve renderizar urgência honesta e garantias sem promessas inexistentes', () => {
     render(<LandingPageContent />)
-    expect(screen.getByText(/7 dias de teste grátis/i)).toBeInTheDocument()
-    expect(screen.getAllByText(/Sem cartão de crédito/i).length).toBeGreaterThan(0)
+    expect(screen.getAllByText(/Comece hoje/i).length).toBeGreaterThan(0)
+    expect(screen.getByRole('heading', { name: /Risco zero/i })).toBeInTheDocument()
+    expect(screen.queryByText(/reembolso/i)).not.toBeInTheDocument()
   })
 
-  it('deve renderizar trust badges', () => {
+  it('não deve renderizar seções removidas (distratores)', () => {
     render(<LandingPageContent />)
-    expect(screen.getByText(/Dados protegidos \(LGPD\)/i)).toBeInTheDocument()
+    expect(screen.queryByText(/Veja o Cardápio em Ação/i)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Fique por dentro/i)).not.toBeInTheDocument()
+    expect(screen.queryByPlaceholderText(/Seu nome/i)).not.toBeInTheDocument()
   })
 
   it('deve renderizar navbar com CTA de trial', () => {

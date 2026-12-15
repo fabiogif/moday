@@ -19,7 +19,7 @@ interface QuickAction {
   key: string
   label: string
   icon: typeof Plus
-  onClick: (ctx: { router: ReturnType<typeof useRouter>; tenantSlug: string }) => void
+  onClick: (ctx: { router: ReturnType<typeof useRouter>; tenantSlug?: string }) => void
   variant?: "default" | "outline" | "ghost"
   shortcut?: string
 }
@@ -45,7 +45,9 @@ const ACTIONS: QuickAction[] = [
     key: "cardapio",
     label: "Cardápio",
     icon: Store,
-    onClick: ({ tenantSlug }) => window.open(`/store/${tenantSlug}`, "_blank"),
+    // Sem slug na sessão, leva às configurações da empresa, que carregam o link real da loja.
+    onClick: ({ router, tenantSlug }) =>
+      tenantSlug ? window.open(`/store/${tenantSlug}`, "_blank") : router.push("/settings/company"),
     variant: "ghost",
   },
 ]
@@ -65,7 +67,7 @@ export function QuickActions() {
   const router = useRouter()
   const { user } = useAuth()
 
-  const tenantSlug = (user as any)?.tenant?.slug || "empresa-dev"
+  const tenantSlug = user?.tenant?.slug
 
   useEffect(() => {
     function handleKeydown(e: KeyboardEvent) {

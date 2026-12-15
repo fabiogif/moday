@@ -1,6 +1,6 @@
 # Testing — práticas atuais
 
-## Backend (`backend_moday/tests`)
+## Backend (`backend/tests`)
 
 | Tipo | Onde | Foco |
 |------|------|------|
@@ -25,7 +25,7 @@ Ao testar endpoint novo no mesmo estilo do módulo:
 3. Validação 422 quando aplicável
 4. 404/403 tenant/recurso quando o módulo já cobre
 
-## Frontend (`moday_frontend`)
+## Frontend (`frontend`)
 
 - Jest (via `next/jest`) + jsdom + Testing Library, `jest.setup.js`, alias `@/`
 - 96 arquivos de teste: centralizados em `src/__tests__/` (`app/`, `components/`, `contexts/`, `cruds/` por domínio, `hooks/`, `lib/`, `permissions/`, `pos/`) + colocados em `.../__tests__/` perto da rota/componente

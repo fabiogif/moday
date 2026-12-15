@@ -105,7 +105,7 @@ class SubscriptionPaymentTest extends TestCase
         $response = $this->getJson('/api/subscription/trial-status', $this->authHeaders());
 
         $response->assertStatus(200)
-                 ->assertJsonStructure(['success', 'data' => ['is_trial', 'account_status', 'days_remaining']]);
+                 ->assertJsonStructure(['success', 'data' => ['is_trial', 'account_status', 'days_remaining', 'plan_id']]);
     }
 
     #[Test]

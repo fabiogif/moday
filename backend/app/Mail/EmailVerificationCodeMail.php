@@ -21,7 +21,7 @@ class EmailVerificationCodeMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Confirme seu e-mail — ' . config('app.name', 'Alba Tec'),
+            subject: 'Seu código de confirmação — ' . config('mail.brand.name'),
         );
     }
 

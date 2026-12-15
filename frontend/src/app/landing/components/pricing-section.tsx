@@ -126,11 +126,11 @@ export function PricingSection() {
 
   if (loading) {
     return (
-      <section id="pricing" className="py-10 sm:py-14 bg-primary-50 border-t border-primary-100">
+      <section id="pricing" className="py-14 sm:py-20 bg-snow">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-zinc-400 mx-auto"></div>
-            <p className="text-zinc-500 mt-2">Carregando planos...</p>
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-navy/40 mx-auto"></div>
+            <p className="text-navy-muted mt-2">Carregando planos...</p>
           </div>
         </div>
       </section>
@@ -138,19 +138,19 @@ export function PricingSection() {
   }
 
   return (
-    <section id="pricing" className="py-10 sm:py-14 bg-primary-50 border-t border-primary-100">
+    <section id="pricing" className="py-14 sm:py-20 bg-snow">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center mb-6">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-primary-700 font-medium mb-4">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-semibold mb-4">
             Planos e Preços
           </p>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-5xl mb-4">
+          <h2 className="text-3xl font-bold tracking-tight text-navy sm:text-5xl mb-4">
             Simples, transparente e sem surpresas
           </h2>
           <p className="text-lg text-muted-foreground mb-3">
             Escolha o plano ideal para o seu negócio. Comece grátis e escale quando precisar.
           </p>
-          <p className="text-sm font-medium text-primary-600 mb-6">
+          <p className="text-sm font-medium text-navy mb-6">
             Planos Básico e Premium incluem {TRIAL_DAYS} dias de teste grátis com acesso completo. Sem cartão de crédito.
           </p>
 
@@ -163,13 +163,13 @@ export function PricingSection() {
             >
               <ToggleGroupItem
                 value="monthly"
-                className="data-[state=on]:bg-background data-[state=on]:border-border border-transparent border px-6 !rounded-full data-[state=on]:text-foreground hover:bg-transparent cursor-pointer transition-colors"
+                className="data-[state=on]:bg-navy data-[state=on]:text-white border-transparent border px-6 !rounded-full text-navy-muted hover:bg-transparent hover:text-navy data-[state=on]:hover:text-white cursor-pointer transition-colors"
               >
                 Mensal
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="yearly"
-                className="data-[state=on]:bg-background data-[state=on]:border-border border-transparent border px-6 !rounded-full data-[state=on]:text-foreground hover:bg-transparent cursor-pointer transition-colors"
+                className="data-[state=on]:bg-navy data-[state=on]:text-white border-transparent border px-6 !rounded-full text-navy-muted hover:bg-transparent hover:text-navy data-[state=on]:hover:text-white cursor-pointer transition-colors"
               >
                 Anual
               </ToggleGroupItem>
@@ -177,12 +177,12 @@ export function PricingSection() {
           </div>
 
           {isYearly ? (
-            <p className="text-sm font-medium text-primary-600">
+            <p className="text-sm font-medium text-navy">
               Economize 20% com o plano anual
             </p>
           ) : (
-            <p className="text-sm text-zinc-500">
-              Troque para anual e <span className="text-primary-700 font-semibold">economize 20%</span>
+            <p className="text-sm text-navy-muted">
+              Troque para anual e <span className="text-navy font-semibold">economize 20%</span>
             </p>
           )}
         </div>
@@ -199,25 +199,25 @@ export function PricingSection() {
                   className={cn(
                     'relative flex flex-1 min-w-0 flex-col rounded-2xl border p-5 xl:p-6 transition-colors flow-reveal-up',
                     popular
-                      ? 'border-zinc-900 bg-primary-50 ring-1 ring-zinc-900 shadow-md'
-                      : 'border-zinc-200 bg-primary-50'
+                      ? 'border-amethyst bg-white ring-1 ring-amethyst shadow-md shadow-amethyst/10'
+                      : 'border-hairline bg-white hover:border-navy/25'
                   )}
                   style={{ animationDelay: `${index * 100}ms` }}
                 >
                   {popular && (
                     <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                      <span className="inline-flex items-center gap-1 rounded-full bg-primary-50 border border-zinc-200 px-4 py-1 text-xs font-semibold text-zinc-900 shadow-sm">
-                        <Zap className="h-3 w-3" />
-                        Mais popular
+                      <span className="inline-flex items-center gap-1 rounded-full bg-amethyst px-4 py-1 text-xs font-semibold text-white">
+                        <Zap className="h-3 w-3" aria-hidden />
+                        Mais escolhido
                       </span>
                     </div>
                   )}
 
                   <div className="mb-6">
-                    <div className="text-lg font-bold tracking-tight mb-1 text-zinc-900">
+                    <div className="text-lg font-bold tracking-tight mb-1 text-navy">
                       {plan.name}
                     </div>
-                    <div className="text-sm text-zinc-500">
+                    <div className="text-sm text-navy-muted">
                       {plan.description || 'Plano completo para seu negócio'}
                     </div>
                   </div>
@@ -225,29 +225,29 @@ export function PricingSection() {
                   <div className="mb-5">
                     <div className="flex items-end gap-1">
                       {isFree ? (
-                        <span className="text-3xl xl:text-4xl font-bold text-zinc-900">Grátis</span>
+                        <span className="text-3xl xl:text-4xl font-bold text-navy">Grátis</span>
                       ) : (
                         <>
-                          <span className="text-sm self-start mt-2 text-zinc-500">R$</span>
-                          <span className="text-3xl xl:text-4xl font-bold tabular-nums text-zinc-900">
+                          <span className="text-sm self-start mt-2 text-navy-muted">R$</span>
+                          <span className="text-3xl xl:text-4xl font-bold tabular-nums text-navy">
                             {isYearly
                               ? (Number(plan.price) * 0.8).toFixed(2)
                               : Number(plan.price).toFixed(2)}
                           </span>
-                          <span className="text-sm mb-1 text-zinc-500">/mês</span>
+                          <span className="text-sm mb-1 text-navy-muted">/mês</span>
                         </>
                       )}
                     </div>
                     {!isFree && isYearly && (
-                      <p className="text-xs mt-1 text-zinc-500">
+                      <p className="text-xs mt-1 text-navy-muted">
                         Cobrado anualmente · R$ {(Number(plan.price) * 12 * 0.8).toFixed(2)}/ano
                       </p>
                     )}
                     {isFree && (
-                      <p className="text-xs mt-1 text-zinc-500">Para sempre, sem cartão</p>
+                      <p className="text-xs mt-1 text-navy-muted">Para sempre, sem cartão</p>
                     )}
                     {!isFree && (
-                      <p className="text-xs font-medium text-primary-500 mt-1">
+                      <p className="text-xs font-medium text-navy mt-1">
                         {TRIAL_DAYS} dias de teste grátis
                       </p>
                     )}
@@ -258,8 +258,8 @@ export function PricingSection() {
                     className={cn(
                       'w-full cursor-pointer mb-6 rounded-md h-11 text-sm font-semibold transition-colors',
                       popular
-                        ? 'bg-primary text-white hover:bg-primary-600'
-                        : 'border-zinc-300 text-zinc-700 hover:bg-zinc-100'
+                        ? 'bg-amethyst text-white hover:bg-amethyst-hover'
+                        : 'border-navy bg-transparent text-navy hover:bg-navy/5'
                     )}
                     variant={popular ? 'default' : 'outline'}
                     size="lg"
@@ -275,9 +275,9 @@ export function PricingSection() {
         </div>
 
         <div className="mt-6 text-center">
-          <p className="text-zinc-500">
+          <p className="text-navy-muted">
             Precisa de recursos personalizados?{' '}
-            <a href="#contact" className="text-zinc-900 underline decoration-zinc-300 hover:decoration-zinc-600 transition-colors">
+            <a href="#contact" className="text-navy underline decoration-navy/30 hover:decoration-navy transition-colors">
               Entre em contato com nossa equipe
             </a>
           </p>

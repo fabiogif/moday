@@ -101,7 +101,7 @@ class AppServiceProvider extends ServiceProvider
             $email = urlencode($notifiable->getEmailForPasswordReset());
             $path = $notifiable instanceof \App\Models\AdminUser ? '/admin/reset-password' : '/auth/reset-password';
             $url = "{$frontend}{$path}?token={$token}&email={$email}";
-            $brand = config('mail.brand.name', 'DistribTec');
+            $brand = config('mail.brand.name');
             $expire = (int) config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
 
             return (new \Illuminate\Notifications\Messages\MailMessage)

@@ -1,19 +1,18 @@
 @php
     $brand = config('mail.brand');
-    $brandName = $brand['name'] ?? 'DistribTec';
-    $tagline = $brand['tagline'] ?? 'Sistema de Gestão para Distribuidoras';
-    $primary = $brand['primary'] ?? '#006A91';
-    $primaryDark = $brand['primary_dark'] ?? '#005577';
-    $secondary = $brand['secondary'] ?? '#EDF2F4';
-    $muted = $brand['muted'] ?? '#F4F7FA';
-    $mutedFg = $brand['muted_foreground'] ?? '#424F56';
-    $fg = $brand['foreground'] ?? '#0B0B0B';
-    $border = $brand['border'] ?? '#D6DDE4';
-    $gold = $brand['gold'] ?? '#D9B674';
+    $brandName = $brand['name'] ?? 'Alba Tec';
+    $tagline = $brand['tagline'] ?? 'Sistema de Gestão para Restaurantes';
+    $primary = $brand['primary'] ?? '#7C3AED';
+    $primaryDark = $brand['primary_dark'] ?? '#6D28D9';
+    $secondary = $brand['secondary'] ?? '#EEECE6';
+    $muted = $brand['muted'] ?? '#F8F7F4';
+    $mutedFg = $brand['muted_foreground'] ?? '#5B6478';
+    $fg = $brand['foreground'] ?? '#1F2A44';
+    $border = $brand['border'] ?? '#E5E3E0';
     $surface = $brand['surface'] ?? '#FFFFFF';
     $radius = $brand['radius'] ?? '8px';
     $frontend = rtrim(config('app.frontend_url', config('app.url')), '/');
-    $logoUrl = $frontend . ($brand['logo_path'] ?? '/brand/iconfundotranparente.png');
+    $logoUrl = $frontend . ($brand['logo_path'] ?? '/brand/logo-alba-tec-sem-fundo.png');
     $preheader = $preheader ?? null;
 @endphp
 <!DOCTYPE html>
@@ -52,20 +51,22 @@
             overflow: hidden;
         }
         .email-header {
-            background-color: {{ $primary }};
-            padding: 28px 32px;
+            background-color: {{ $surface }};
+            border-top: 4px solid {{ $primary }};
+            border-bottom: 1px solid {{ $border }};
+            padding: 20px 32px 24px;
             text-align: center;
         }
         .email-header-title {
-            margin: 12px 0 0;
-            color: #ffffff;
+            margin: 4px 0 0;
+            color: {{ $fg }};
             font-size: 22px;
             font-weight: 700;
             letter-spacing: -0.02em;
         }
         .email-header-subtitle {
             margin: 6px 0 0;
-            color: rgba(255, 255, 255, 0.85);
+            color: {{ $mutedFg }};
             font-size: 13px;
             font-weight: 400;
         }
@@ -77,7 +78,7 @@
             font-weight: 700;
             color: {{ $fg }};
         }
-        .greeting { font-size: 16px; color: {{ $primary }}; margin-bottom: 16px; }
+        .greeting { font-size: 16px; color: {{ $fg }}; margin-bottom: 16px; }
         .info-box {
             background-color: {{ $secondary }};
             border-left: 4px solid {{ $primary }};
@@ -91,7 +92,7 @@
             margin: 0 0 8px;
         }
         .info-row:last-child { margin-bottom: 0; }
-        .info-row strong { color: {{ $primary }}; min-width: 110px; display: inline-block; }
+        .info-row strong { color: {{ $fg }}; min-width: 110px; display: inline-block; }
         .badge {
             display: inline-block;
             background-color: {{ $primary }};
@@ -112,7 +113,7 @@
         .features h3 {
             margin: 0 0 10px;
             font-size: 14px;
-            color: {{ $primary }};
+            color: {{ $fg }};
         }
         .features ul { margin: 0; padding: 0; list-style: none; }
         .features li {
@@ -129,7 +130,22 @@
             width: 8px;
             height: 8px;
             border-radius: 50%;
-            background-color: {{ $gold }};
+            background-color: {{ $primary }};
+        }
+        .code-box {
+            margin: 24px 0;
+            padding: 20px;
+            text-align: center;
+            background-color: {{ $muted }};
+            border: 1px dashed {{ $primary }};
+            border-radius: {{ $radius }};
+        }
+        .code {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 34px;
+            font-weight: 700;
+            letter-spacing: 10px;
+            color: {{ $fg }};
         }
         .cta-wrap { text-align: center; margin: 28px 0 8px; }
         .cta-button {
@@ -146,11 +162,11 @@
         .note-box {
             margin-top: 24px;
             padding: 14px 16px;
-            background-color: #FBF6EC;
-            border-left: 4px solid {{ $gold }};
+            background-color: {{ $secondary }};
+            border-left: 4px solid {{ $primary }};
             border-radius: {{ $radius }};
             font-size: 13px;
-            color: #6B5428;
+            color: {{ $fg }};
         }
         .email-footer {
             background-color: {{ $muted }};
@@ -165,12 +181,12 @@
         }
         .email-footer .brand {
             font-weight: 700;
-            color: {{ $primary }};
+            color: {{ $fg }};
             font-size: 14px;
         }
         .email-footer .fineprint {
             font-size: 12px;
-            color: #7A8790;
+            color: {{ $mutedFg }};
             margin-top: 12px;
         }
         @media only screen and (max-width: 600px) {
@@ -191,7 +207,7 @@
             <table role="presentation" class="email-container" width="100%" cellspacing="0" cellpadding="0" border="0">
                 <tr>
                     <td class="email-header">
-                        <img src="{{ $logoUrl }}" alt="{{ $brandName }}" width="48" height="48" style="display:block;margin:0 auto;border-radius:6px;background:#ffffff;padding:4px;">
+                        <img src="{{ $logoUrl }}" alt="{{ $brandName }}" width="120" height="120" style="display:block;margin:0 auto;width:120px;height:120px;">
                         <h1 class="email-header-title">@yield('heading', $brandName)</h1>
                         @hasSection('subheading')
                             <p class="email-header-subtitle">@yield('subheading')</p>

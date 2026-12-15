@@ -11,6 +11,7 @@ use App\Repositories\Contracts\TenantRepositoryInterface;
 use App\Repositories\Contracts\UserRepositoryInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Tymon\JWTAuth\Facades\JWTAuth;
 
 class TenantRegistrationService
@@ -34,11 +35,8 @@ class TenantRegistrationService
         DB::beginTransaction();
 
         try {
-            /** @var Plan|null $plan */
-            $plan = $this->planRepository->getById((int) $data['plan_id']);
-            if (!$plan) {
-                throw new \RuntimeException("Plano {$data['plan_id']} não encontrado");
-            }
+            $plan = $this->resolvePlan($data['plan_id'] ?? null);
+            $data['company_name'] = ($data['company_name'] ?? null) ?: $this->provisionalCompanyName($data['name']);
 
             $tenant = $this->tenantRepository->createRegisteredTenant($data, $plan);
 
@@ -106,5 +104,45 @@ class TenantRegistrationService
 
             throw $e;
         }
+    }
+
+    /**
+     * Plano escolhido (ex.: ?plan= da landing) ou, sem escolha, o pago mais barato ativo — a conta
+     * começa no trial sem exigir decisão de plano. Sem plano pago ativo, cai no gratuito.
+     */
+    private function resolvePlan(int|string|null $planId): Plan
+    {
+        if ($planId) {
+            /** @var Plan|null $plan */
+            $plan = $this->planRepository->getById((int) $planId);
+            if (!$plan) {
+                throw new \RuntimeException("Plano {$planId} não encontrado");
+            }
+
+            return $plan;
+        }
+
+        $active = $this->planRepository->getActivePlans()->sortBy(fn (Plan $p) => (float) $p->price);
+        $plan = $active->first(fn (Plan $p) => !$p->isFree()) ?? $active->first();
+        if (!$plan) {
+            throw new \RuntimeException('Nenhum plano ativo para iniciar a conta');
+        }
+
+        return $plan;
+    }
+
+    /**
+     * Nome provisório (tenants.name é único) até o dono configurar o restaurante na etapa 2,
+     * que renomeia e regenera o slug.
+     */
+    private function provisionalCompanyName(string $ownerName): string
+    {
+        $base = 'Restaurante de '.Str::limit(trim($ownerName), 200, '');
+        $name = $base;
+        for ($i = 2; $this->tenantRepository->nameExists($name); $i++) {
+            $name = "{$base} {$i}";
+        }
+
+        return $name;
     }
 }

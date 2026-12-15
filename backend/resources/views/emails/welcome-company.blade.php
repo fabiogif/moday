@@ -1,27 +1,27 @@
 @extends('emails.layouts.brand', [
-    'preheader' => 'Sua empresa foi cadastrada no DistribTec. Acesse sua conta para começar.',
+    'preheader' => 'Seu restaurante foi cadastrado no '.config('mail.brand.name').'. Acesse sua conta para começar.',
 ])
 
-@section('title', 'Bem-vindo ao DistribTec')
-@section('heading', 'Bem-vindo ao DistribTec')
+@section('title', 'Bem-vindo ao '.config('mail.brand.name'))
+@section('heading', 'Bem-vindo ao '.config('mail.brand.name'))
 @section('subheading', 'Cadastro concluído com sucesso')
 
 @section('content')
     <p class="greeting">Olá, <strong>{{ $user->name }}</strong>!</p>
 
-    <h2>Sua empresa foi cadastrada com sucesso</h2>
+    <h2>Seu restaurante está pronto para começar</h2>
 
     <p>
         Estamos felizes em ter <strong>{{ $tenant->name }}</strong> na plataforma.
-        Você já pode gerenciar estoque, pedidos e operação da sua distribuidora.
+        Você já pode montar seu cardápio, receber pedidos e acompanhar suas vendas.
     </p>
 
     <div class="info-box">
-        <p class="info-row"><strong>Empresa:</strong> {{ $tenant->name }}</p>
+        <p class="info-row"><strong>Restaurante:</strong> {{ $tenant->name }}</p>
         <p class="info-row"><strong>E-mail:</strong> {{ $user->email }}</p>
         <p class="info-row"><strong>Usuário:</strong> {{ $user->name }}</p>
         @if($tenant->slug)
-            <p class="info-row"><strong>URL:</strong> {{ $tenant->slug }}.distribtec.com.br</p>
+            <p class="info-row"><strong>Cardápio:</strong> {{ rtrim(config('app.frontend_url'), '/') }}/store/{{ $tenant->slug }}</p>
         @endif
     </div>
 

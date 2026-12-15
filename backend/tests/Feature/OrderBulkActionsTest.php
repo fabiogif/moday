@@ -161,6 +161,28 @@ class OrderBulkActionsTest extends TestCase
     /**
      * Teste: Exclusão em massa - deve ignorar pedidos de outros tenants
      */
+    public function test_stale_open_orders_ignore_legacy_final_status_names(): void
+    {
+        $base = [
+            'tenant_id' => $this->tenant->id,
+            'client_id' => $this->client->id,
+            'table_id' => $this->table->id,
+        ];
+        foreach (['Entregue', 'Concluido', 'Concluído'] as $status) {
+            $done = Order::factory()->create($base + ['status' => $status]);
+            $done->forceFill(['created_at' => now()->subDays(20)])->save();
+        }
+        $open = Order::factory()->create($base + ['status' => 'Pedido Recebido']);
+        $open->forceFill(['created_at' => now()->subDays(20)])->save();
+
+        $this->actingAs($this->user, 'api');
+
+        $this->assertSame(
+            [$open->identify],
+            app(\App\Services\OrderService::class)->getStaleOpenOrderIdentifies(15)
+        );
+    }
+
     public function test_bulk_delete_orders_ignores_other_tenants(): void
     {
         // Criar tenant e pedido de outro tenant

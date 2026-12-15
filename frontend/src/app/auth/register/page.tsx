@@ -1,3 +1,4 @@
+import { LandingLightThemeLock } from "@/app/landing/components/landing-light-theme-lock"
 import { RegisterForm } from "./components/register-form"
 
 export default async function RegisterPage({
@@ -8,10 +9,12 @@ export default async function RegisterPage({
   const params = await searchParams
 
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-      <div className="flex w-full max-w-xl flex-col gap-6">
-        <RegisterForm preSelectedPlanId={params.plan} />
-      </div>
-    </div>
+    <LandingLightThemeLock>
+      <main className="flex min-h-svh items-center justify-center px-4 py-10 sm:px-6">
+        <div className="w-full max-w-md">
+          <RegisterForm preSelectedPlanId={params.plan} />
+        </div>
+      </main>
+    </LandingLightThemeLock>
   )
 }

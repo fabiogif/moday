@@ -18,23 +18,29 @@ class TrialExpiredToday extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        return ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
-        $brand = config('mail.brand.name', 'DistribTec');
+        $brand = config('mail.brand.name');
         $plansUrl = rtrim(config('app.frontend_url', config('app.url')), '/') . '/subscribe';
 
         return (new MailMessage)
-            ->subject('Seu período de teste expirou')
-            ->greeting('Olá, ' . $notifiable->name . '!')
-            ->line('Seu período de teste gratuito de 7 dias terminou hoje.')
-            ->line("Para continuar usando o {$brand}, escolha um plano:")
-            ->action('Escolher plano e reativar', $plansUrl)
-            ->line('**Seus dados estão seguros.**')
-            ->line('As informações ficam preservadas por 30 dias e você pode reativar a qualquer momento.')
-            ->salutation('Equipe ' . $brand);
+            ->subject("Seu período de teste terminou — {$brand}")
+            ->view('emails.trial', [
+                'preheader' => "Escolha um plano para continuar usando o {$brand}. Seus dados ficam guardados por 30 dias.",
+                'heading' => 'Seu período de teste terminou',
+                'subheading' => 'Escolha um plano e continue de onde parou',
+                'userName' => $notifiable->name,
+                'intro' => 'O teste gratuito do <strong>' . e($this->tenant->name) . '</strong> no ' . e($brand) . ' chegou ao fim. Para seguir recebendo pedidos e acessando o painel, basta escolher um plano.',
+                'infoRows' => [
+                    '<strong>Seus dados estão seguros.</strong>',
+                    'Cardápio, pedidos e clientes ficam guardados por 30 dias. Ao assinar, tudo volta exatamente como estava.',
+                ],
+                'ctaLabel' => 'Escolher plano e reativar',
+                'plansUrl' => $plansUrl,
+            ]);
     }
 
     public function toArray(object $notifiable): array

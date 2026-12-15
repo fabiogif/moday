@@ -264,14 +264,15 @@ class DunningService
     private function emailBody(Tenant $tenant, int $day): string
     {
         $daysLeft = 7 - $day;
+        $brand = config('mail.brand.name');
 
         return match (true) {
-            $day === 0  => "Olá, {$tenant->name}!\n\nSeu pagamento está pendente. Por favor, regularize sua situação para continuar usando o DistribTec.\n\nAcesse o painel e atualize suas informações de pagamento.",
+            $day === 0  => "Olá, {$tenant->name}!\n\nSeu pagamento está pendente. Por favor, regularize sua situação para continuar usando o {$brand}.\n\nAcesse o painel e atualize suas informações de pagamento.",
             $day === 3  => "Olá, {$tenant->name}!\n\nJá se passaram 3 dias desde que seu pagamento ficou pendente.\n\nRegularize agora para evitar o bloqueio do acesso em " . ($daysLeft) . " dias.",
             $day === 5  => "Olá, {$tenant->name}!\n\nÚltimo aviso! Seu acesso será bloqueado em 2 dias se o pagamento não for regularizado.\n\nAcesse o painel agora e atualize seu cartão de crédito.",
-            $day === 7  => "Olá, {$tenant->name}!\n\nSeu acesso ao DistribTec foi bloqueado por inadimplência.\n\nPara reativar, acesse o painel e regularize seu pagamento.",
+            $day === 7  => "Olá, {$tenant->name}!\n\nSeu acesso ao {$brand} foi bloqueado por inadimplência.\n\nPara reativar, acesse o painel e regularize seu pagamento.",
             $day === 30 => "Olá, {$tenant->name}!\n\nSua assinatura foi suspensa. Seus dados serão removidos em 60 dias se não houver regularização.\n\nEntre em contato com nosso suporte para recuperar o acesso.",
-            default     => "Olá, {$tenant->name}!\n\nAtualização sobre sua conta DistribTec.",
+            default     => "Olá, {$tenant->name}!\n\nAtualização sobre sua conta {$brand}.",
         };
     }
 

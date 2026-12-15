@@ -98,7 +98,7 @@ describe('PricingSection', () => {
     render(<PricingSection />)
     
     await waitFor(() => {
-      expect(screen.getByText(/Mais popular/i)).toBeInTheDocument()
+      expect(screen.getByText(/Mais escolhido/i)).toBeInTheDocument()
     })
   })
 

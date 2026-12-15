@@ -1,8 +1,6 @@
 # Graphify First Workflow
 
-Graphify is the primary source for understanding the architecture.
-
-Before reading source code, always execute:
+Graphify is usually the cheapest way to understand how a flow connects across files. Run it from `backend/` or `frontend/` (each has its own `graphify-out/`):
 
 graphify query "<request>"
 
@@ -14,7 +12,7 @@ or
 
 graphify path "<A>" "<B>"
 
-Never explore source files before Graphify.
+For a single known file or a quick lookup, reading the file directly is fine.
 
 ---
 
@@ -61,6 +59,6 @@ Before implementing:
 
 ---
 
-After implementation:
+After implementation, so the graph doesn't go stale, run from the modified app folder (`backend/` or `frontend/`):
 
-graphify extract . --code-only
+graphify update .

@@ -24,6 +24,8 @@ interface User {
   tenant?: {
     uuid: string
     name: string
+    slug?: string
+    segment?: string
   }
 }
 
@@ -36,6 +38,7 @@ export interface TrialStatus {
   is_expiring_soon?: boolean
   needs_payment: boolean
   account_status?: string
+  plan_id?: number | null
 }
 
 interface AuthContextType {

@@ -1,31 +1,32 @@
 ---
-description: Especificações de arquitetura do projeto Moday — mesma fonte usada pelo CLAUDE.md
+description: Especificações de arquitetura do projeto Moday — mesmo índice do CLAUDE.md
 alwaysApply: true
 ---
 
 # Specs do projeto
 
-Antes de qualquer alteração no código (backend ou frontend), consulte **todos** os arquivos em `docs/specs/`:
+As specs em `docs/specs/` descrevem o código real (`backend/` + `frontend/`). Se o código divergir de uma spec, o código manda; aponte a divergência. `backend_moday/`, `moday_frontend/`, `moday_mobile/` e `mobile/` são cópias antigas fora do git: não use como referência de código.
 
-- `docs/specs/architecture.md` — visão geral de backend + frontend
-- `docs/specs/backend.md` — Laravel: controllers, services, repositories, rotas
-- `docs/specs/frontend.md` — Next.js: rotas, hooks, componentes, auth
-- `docs/specs/coding-standards.md`, `design-patterns.md`, `naming.md`
-- `docs/specs/security.md`, `performance.md`, `testing.md`
-- `docs/specs/modules.md` — mapa real de módulos existentes
-- `docs/specs/engineering-protocol.md` — processo para mudanças Medium/High + estratégia de agentes
-- `docs/specs/audit.md` — checklist antes de considerar uma tarefa concluída
-- `docs/specs/glossary.md`, `graphify.md`, `laravel.md`, `react.md`, `moday.md`
+Leia as specs que a tarefa toca:
 
-**Estas specs descrevem o código real deste repositório (`backend/` + `frontend/`), verificado diretamente — não são aspiracionais.** Se algo no código divergir do que a spec descreve, o código manda; reporte a divergência em vez de assumir a spec como verdade.
+| Quando | Ler |
+|--------|-----|
+| Qualquer mudança de código | `moday.md` |
+| Backend | `backend.md`, `laravel.md` (e `modules.md` para achar o módulo) |
+| Frontend | `frontend.md`, `react.md` |
+| Criar classe, componente ou arquivo novo | `coding-standards.md`, `design-patterns.md`, `naming.md` |
+| Auth, tenant, permissões, dados sensíveis | `security.md` |
+| Queries, listagens, cache | `performance.md` |
+| Escrever ou ajustar testes | `testing.md` |
+| Mudança Medium/High | `engineering-protocol.md` |
+| Antes de dar a tarefa por concluída | `audit.md` |
+| Não sabe onde algo vive | `architecture.md`, `graphify.md` |
+| Termo de domínio desconhecido | `glossary.md` |
 
-## Regras
+## Princípios
 
-- Sempre siga a arquitetura existente.
-- Nunca crie novos padrões sem necessidade (nenhum módulo hoje usa service-facade, Ports/Adapters ou exceções de domínio customizadas — não introduzir sem precedente real).
-- Sempre reutilize implementações existentes.
-- Respeite SOLID, DRY, KISS e YAGNI.
-- Antes de concluir qualquer implementação, percorra mentalmente `docs/specs/audit.md`.
-- Para tarefas médias/grandes, siga o fluxo de `docs/specs/engineering-protocol.md` (investigar → análise de impacto → estratégia de agentes → parar para aprovação quando aplicável).
+- Siga o padrão do módulo vizinho. Nenhum módulo usa service-facade, Ports/Adapters ou exceções de domínio customizadas; manter um padrão só é o que deixa a base navegável.
+- Antes de criar service, hook ou componente, procure um existente que resolva.
+- Antes de concluir, percorra `docs/specs/audit.md` e corrija o que falhar.
 
-Esta mesma pasta `docs/specs/` é a fonte usada pelo `CLAUDE.md` na raiz — não duplique conteúdo de arquitetura aqui, mantenha as duas fontes apontando para os mesmos arquivos.
+O `CLAUDE.md` da raiz tem o mesmo índice; ao mudar um, mude o outro.

@@ -1,20 +1,14 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { cn } from "@/lib/utils"
 import Link from "next/link"
+import { Check, Loader2 } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import {
@@ -25,491 +19,230 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
-import { Checkbox } from "@/components/ui/checkbox"
 import { useToast } from "@/hooks/use-toast"
-import { Loader2, Check } from "lucide-react"
 import { apiClient } from "@/lib/api-client"
 import { useAuth } from "@/contexts/auth-context"
-import { AlbaTecLogo } from "@/components/albatec-logo"
-import { maskCNPJ, validateCNPJ } from "@/lib/masks"
-import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy"
-import { TRIAL_DAYS } from "@/lib/subscription"
 import type { TrialStatus } from "@/contexts/auth-context"
+import { AlbaTecLogo } from "@/components/albatec-logo"
+import { PASSWORD_MIN_LENGTH } from "@/lib/password-policy"
+import { trackFunnelEvent } from "@/lib/funnel-analytics"
 
 const registerFormSchema = z.object({
-  company_name: z.string().min(3, "Nome da empresa deve ter pelo menos 3 caracteres"),
-  company_email: z.string().email("Email inválido").optional().or(z.literal("")),
-  company_cnpj: z.string().min(1, "CNPJ é obrigatório").refine((value) => validateCNPJ(value), {
-    message: "CNPJ inválido. Verifique os dígitos.",
-  }),
-  name: z.string().min(2, "Nome deve ter pelo menos 2 caracteres"),
-  email: z.string().email("Email inválido"),
-  password: z.string().min(PASSWORD_MIN_LENGTH, `Senha deve ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres`),
-  password_confirmation: z.string().min(PASSWORD_MIN_LENGTH, "Confirme sua senha"),
-  phone: z.string().optional(),
-  plan_id: z.string().min(1, "Selecione um plano"),
-  terms: z.boolean().refine(val => val === true, "Você deve aceitar os termos"),
-}).refine((data) => data.password === data.password_confirmation, {
-  message: "As senhas não conferem",
-  path: ["password_confirmation"],
+  name: z.string().trim().min(2, "Informe seu nome"),
+  email: z.string().trim().email("Informe um e-mail válido"),
+  password: z.string().min(PASSWORD_MIN_LENGTH, `A senha precisa ter pelo menos ${PASSWORD_MIN_LENGTH} caracteres`),
 })
 
 type RegisterFormValues = z.infer<typeof registerFormSchema>
 
-interface Plan {
-  id: number
-  name: string
-  price: number | string  // Pode vir como string do backend
-  description: string
-  details: {
+interface RegisterResponse {
+  user: {
     id: number
     name: string
-  }[]
+    email: string
+    tenant: { id: number; uuid: string; name: string; slug: string }
+  }
+  token: string
+  trial_status?: TrialStatus
+  email_verified?: boolean
+  email_verification_sent?: boolean
 }
+
+/** Próxima tela depois de confirmar o e-mail: configuração do restaurante (etapa 2). */
+export const SETUP_PATH = "/onboarding/setup"
+
+const BENEFITS = ["Sem cartão de crédito", "Pronto em poucos minutos", "Cancele quando quiser"]
 
 export function RegisterForm({
   className,
   preSelectedPlanId,
   onSuccess,
   ...props
-}: React.ComponentProps<"div"> & {
-  preSelectedPlanId?: string
-  onSuccess?: () => void
-}) {
+}: React.ComponentProps<"div"> & { preSelectedPlanId?: string; onSuccess?: () => void }) {
   const router = useRouter()
   const { toast } = useToast()
   const { setUser, setToken, setTrialStatus } = useAuth()
   const [isLoading, setIsLoading] = useState(false)
-  const [plans, setPlans] = useState<Plan[]>([])
-  const [loadingPlans, setLoadingPlans] = useState(true)
+  const submittingRef = useRef(false)
+  const startedRef = useRef(false)
 
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerFormSchema),
-    defaultValues: {
-      company_name: "",
-      company_email: "",
-      company_cnpj: "",
-      name: "",
-      email: "",
-      password: "",
-      password_confirmation: "",
-      phone: "",
-      plan_id: preSelectedPlanId || "",  // Usa o plano pré-selecionado
-      terms: false,
-    },
+    defaultValues: { name: "", email: "", password: "" },
+    mode: "onTouched",
   })
 
-  // Carregar planos disponíveis
-  useEffect(() => {
-    async function fetchPlans() {
-      try {
-        const response = await apiClient.get<Plan[]>('/api/plans')
-        if (response.success && response.data) {
-          // Garantir que price seja número
-          const plansWithNumberPrice = response.data.map(plan => ({
-            ...plan,
-            price: typeof plan.price === 'string' ? parseFloat(plan.price) : plan.price
-          }))
-          setPlans(plansWithNumberPrice)
-        }
-      } catch (error) {
+  const password = form.watch("password")
+  const passwordOk = password.length >= PASSWORD_MIN_LENGTH
 
-        toast({
-          title: "Erro",
-          description: "Não foi possível carregar os planos. Tente novamente.",
-          variant: "destructive",
-        })
-      } finally {
-        setLoadingPlans(false)
-      }
-    }
+  function markStarted() {
+    if (startedRef.current) return
+    startedRef.current = true
+    trackFunnelEvent("registration_started")
+  }
 
-    fetchPlans()
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Atualizar plano quando a lista de planos carregar e houver um plano pré-selecionado
-  useEffect(() => {
-    if (preSelectedPlanId && plans.length > 0) {
-      // Verificar se o plano existe
-      const planExists = plans.some(p => p.id.toString() === preSelectedPlanId)
-      if (planExists) {
-        form.setValue('plan_id', preSelectedPlanId)
-      }
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [plans, preSelectedPlanId])
-
-  async function onSubmit(data: RegisterFormValues) {
+  async function onSubmit(values: RegisterFormValues) {
+    // Trava síncrona: o estado do botão só desabilita no próximo render.
+    if (submittingRef.current) return
+    submittingRef.current = true
     setIsLoading(true)
 
     try {
-      interface RegisterResponse {
-        user: {
-          id: number
-          name: string
-          email: string
-          is_active: boolean
-          email_verified?: boolean
-          tenant: {
-            id: number
-            uuid: string
-            name: string
-            slug: string
-          }
-        }
-        token: string
-        expires_in: number
-        trial_status?: TrialStatus
-        email_verified?: boolean
-        requires_email_verification?: boolean
-      }
-
-      const response = await apiClient.post<RegisterResponse>('/api/register', data)
-
-      if (response.success && response.data) {
-        // Salvar token e dados do usuário
-        const { token, user } = response.data
-        const emailVerified = Boolean(
-          response.data.email_verified ?? user.email_verified
-        )
-        
-        if (token) {
-          setToken(token)
-          setUser({
-            id: String(user.id),
-            name: user.name,
-            email: user.email,
-            email_verified: emailVerified,
-            email_verified_at: emailVerified ? new Date().toISOString() : null,
-            tenant_id: user.tenant?.id ? String(user.tenant.id) : undefined,
-            tenant: user.tenant
-              ? { uuid: user.tenant.uuid, name: user.tenant.name }
-              : undefined,
-          })
-
-          if (response.data.trial_status) {
-            setTrialStatus(response.data.trial_status)
-          }
-
-          toast({
-            title: "Cadastro realizado!",
-            description: emailVerified
-              ? "Bem-vindo ao Alba Tec. Redirecionando..."
-              : "Confirme seu e-mail para proteger a conta.",
-          })
-
-          onSuccess?.()
-
-          setTimeout(() => {
-            router.push(emailVerified ? '/dashboard' : '/auth/verify-email')
-          }, 1000)
-        }
-      }
-    } catch (error: any) {
-
-      const errorMessage = error.message || "Erro ao realizar cadastro. Tente novamente."
-      
-      toast({
-        title: "Erro no cadastro",
-        description: errorMessage,
-        variant: "destructive",
+      const response = await apiClient.post<RegisterResponse>("/api/register", {
+        ...values,
+        ...(preSelectedPlanId ? { plan_id: preSelectedPlanId } : {}),
       })
+      if (!response.success || !response.data?.token) {
+        throw new Error(response.message || "Não foi possível criar a conta.")
+      }
 
-      // Se houver erros de validação, mostrar nos campos
-      if (error.errors) {
-        Object.keys(error.errors).forEach((key) => {
-          form.setError(key as any, {
-            type: "manual",
-            message: error.errors[key][0],
-          })
+      const { token, user, trial_status, email_verified, email_verification_sent } = response.data
+      setToken(token)
+      setUser({
+        id: String(user.id),
+        name: user.name,
+        email: user.email,
+        email_verified: Boolean(email_verified),
+        email_verified_at: email_verified ? new Date().toISOString() : null,
+        tenant_id: String(user.tenant.id),
+        tenant: { uuid: user.tenant.uuid, name: user.tenant.name, slug: user.tenant.slug },
+      })
+      if (trial_status) setTrialStatus(trial_status)
+
+      trackFunnelEvent("registration_completed")
+      if (trial_status?.is_trial) trackFunnelEvent("trial_started")
+      onSuccess?.()
+
+      if (email_verified) {
+        router.push(SETUP_PATH)
+      } else {
+        const params = new URLSearchParams({ next: SETUP_PATH })
+        if (email_verification_sent) params.set("sent", "1")
+        router.push(`/auth/verify-email?${params.toString()}`)
+      }
+      // Sucesso: mantém o botão travado até a navegação.
+      return
+    } catch (error: unknown) {
+      const err = error as { message?: string; errors?: Record<string, string[]> }
+      let mappedField = false
+      for (const [field, messages] of Object.entries(err.errors ?? {})) {
+        if (field === "name" || field === "email" || field === "password") {
+          form.setError(field, { type: "server", message: messages[0] })
+          mappedField = true
+        }
+      }
+      if (!mappedField) {
+        toast({
+          title: "Não foi possível criar sua conta",
+          description: err.message || "Tente novamente em instantes.",
+          variant: "destructive",
         })
       }
-    } finally {
-      setIsLoading(false)
     }
+
+    submittingRef.current = false
+    setIsLoading(false)
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card>
-        <CardHeader className="text-center">
-          <div className="mb-2 flex justify-center">
-            <AlbaTecLogo href="/" variant="full" height={80} adaptive />
-          </div>
-          <CardTitle className="text-xl">Criar sua conta</CardTitle>
-          <CardDescription>
-            Preencha os dados abaixo para começar a usar o Alba Tec
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)}>
-              <div className="grid gap-6">
-                {/* Dados da Empresa */}
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">Dados da Empresa</h3>
-                  <div className="grid gap-4">
-                    <FormField
-                      control={form.control}
-                      name="company_name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Nome da Empresa *</FormLabel>
-                          <FormControl>
-                            <Input placeholder="Restaurante ABC" {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <FormField
-                        control={form.control}
-                        name="company_email"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Email da Empresa</FormLabel>
-                            <FormControl>
-                              <Input
-                                type="email"
-                                placeholder="contato@empresa.com"
-                                {...field}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="company_cnpj"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>CNPJ *</FormLabel>
-                            <FormControl>
-                              <Input
-                                placeholder="00.000.000/0000-00"
-                                value={field.value}
-                                name={field.name}
-                                onBlur={field.onBlur}
-                                ref={field.ref}
-                                onChange={(e) => field.onChange(maskCNPJ(e.target.value))}
-                              />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                  </div>
-                </div>
+    <div className={cn("w-full", className)} {...props}>
+      <div className="rounded-2xl border border-hairline bg-white p-6 shadow-sm sm:p-8">
+        <div className="mb-6 flex justify-center">
+          <AlbaTecLogo href="/" variant="full" height={64} />
+        </div>
 
-                {/* Dados do Usuário */}
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">Seus Dados</h3>
-                  <div className="grid gap-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <FormField
-                        control={form.control}
-                        name="name"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Nome Completo *</FormLabel>
-                            <FormControl>
-                              <Input placeholder="João Silva" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="phone"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Telefone</FormLabel>
-                            <FormControl>
-                              <Input placeholder="(00) 00000-0000" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Seu Email *</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="email"
-                              placeholder="seu@email.com"
-                              {...field}
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      <FormField
-                        control={form.control}
-                        name="password"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Senha *</FormLabel>
-                            <FormControl>
-                              <PasswordInput {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="password_confirmation"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>Confirmar Senha *</FormLabel>
-                            <FormControl>
-                              <PasswordInput {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-                    </div>
-                  </div>
-                </div>
+        <h1 className="text-center text-2xl font-bold tracking-tight text-navy text-balance">
+          Comece a transformar a gestão do seu restaurante.
+        </h1>
+        <p className="mt-2 text-center text-navy-muted text-balance">
+          Organize seus pedidos, gerencie seu negócio e venda mais com o Alba Tec.
+        </p>
 
-                {/* Seleção de Plano */}
-                <div className="space-y-2">
-                  <h3 className="text-sm font-medium">Escolha seu Plano</h3>
-                  <FormField
-                    control={form.control}
-                    name="plan_id"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Plano *</FormLabel>
-                        <Select
-                          onValueChange={field.onChange}
-                          defaultValue={field.value}
-                          disabled={loadingPlans}
-                        >
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder={loadingPlans ? "Carregando planos..." : "Selecione um plano"} />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {plans.map((plan) => (
-                              <SelectItem key={plan.id} value={plan.id.toString()}>
-                                {plan.name} - R$ {Number(plan.price).toFixed(2)}/mês
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        {form.watch("plan_id") && plans.length > 0 && (
-                          <div className="mt-2 p-3 bg-muted rounded-md text-sm">
-                            {(() => {
-                              const selectedPlan = plans.find(p => p.id.toString() === form.watch("plan_id"))
-                              if (!selectedPlan) return null
-                              const isFreePlan = Number(selectedPlan.price) <= 0
-                              return (
-                                <div>
-                                  <p className="font-medium mb-2">{selectedPlan.name}</p>
-                                  {!isFreePlan && (
-                                    <p className="text-emerald-600 dark:text-emerald-400 text-xs font-medium mb-2">
-                                      Você terá {TRIAL_DAYS} dias para testar todos os recursos deste plano, sem cobrança.
-                                    </p>
-                                  )}
-                                  {isFreePlan && (
-                                    <p className="text-muted-foreground text-xs font-medium mb-2">
-                                      Plano gratuito permanente, sem limite de tempo.
-                                    </p>
-                                  )}
-                                  <p className="text-muted-foreground text-xs mb-2">
-                                    {selectedPlan.description}
-                                  </p>
-                                  <ul className="space-y-1">
-                                    {selectedPlan.details?.slice(0, 4).map((detail) => (
-                                      <li key={detail.id} className="flex items-start gap-2 text-xs">
-                                        <Check className="h-3 w-3 mt-0.5 text-primary flex-shrink-0" />
-                                        <span>{detail.name}</span>
-                                      </li>
-                                    ))}
-                                    {selectedPlan.details?.length > 4 && (
-                                      <li className="text-xs text-muted-foreground">
-                                        + {selectedPlan.details.length - 4} benefícios adicionais
-                                      </li>
-                                    )}
-                                  </ul>
-                                </div>
-                              )
-                            })()}
-                          </div>
-                        )}
-                      </FormItem>
-                    )}
-                  />
-                </div>
+        <ul className="mt-5 flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm text-navy-muted">
+          {BENEFITS.map((item) => (
+            <li key={item} className="flex items-center gap-1.5">
+              <Check className="h-4 w-4 text-amethyst" aria-hidden="true" />
+              {item}
+            </li>
+          ))}
+        </ul>
 
-                {/* Termos */}
-                <FormField
-                  control={form.control}
-                  name="terms"
-                  render={({ field }) => (
-                    <FormItem className="flex flex-row items-start space-x-3 space-y-0">
-                      <FormControl>
-                        <Checkbox
-                          checked={field.value}
-                          onCheckedChange={field.onChange}
-                        />
-                      </FormControl>
-                      <div className="space-y-1 leading-none">
-                        <FormLabel className="text-sm font-normal">
-                          Aceito os{" "}
-                          <a href="#" className="underline underline-offset-4 hover:text-primary">
-                            termos de serviço
-                          </a>{" "}
-                          e{" "}
-                          <a href="#" className="underline underline-offset-4 hover:text-primary">
-                            política de privacidade
-                          </a>
-                        </FormLabel>
-                        <FormMessage />
-                      </div>
-                    </FormItem>
-                  )}
-                />
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} onFocus={markStarted} noValidate className="mt-6 grid gap-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Seu nome</FormLabel>
+                  <FormControl>
+                    <Input autoComplete="name" placeholder="Como você se chama?" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <Button type="submit" className="w-full cursor-pointer" disabled={isLoading}>
-                  {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  {isLoading ? "Criando conta..." : "Criar conta"}
-                </Button>
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>E-mail</FormLabel>
+                  <FormControl>
+                    <Input type="email" autoComplete="email" inputMode="email" placeholder="voce@restaurante.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
-                <div className="text-center text-sm">
-                  Já tem uma conta?{" "}
-                  <Link href="/auth/login" className="underline underline-offset-4 hover:text-primary">
-                    Fazer login
-                  </Link>
-                </div>
-              </div>
-            </form>
-          </Form>
-        </CardContent>
-      </Card>
+            <FormField
+              control={form.control}
+              name="password"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Senha</FormLabel>
+                  <FormControl>
+                    <PasswordInput autoComplete="new-password" aria-describedby="password-requirements" {...field} />
+                  </FormControl>
+                  <p
+                    id="password-requirements"
+                    className={cn("flex items-center gap-1.5 text-sm", passwordOk ? "text-emerald-700" : "text-navy-muted")}
+                  >
+                    <Check className={cn("h-4 w-4", passwordOk ? "opacity-100" : "opacity-40")} aria-hidden="true" />
+                    Pelo menos {PASSWORD_MIN_LENGTH} caracteres
+                  </p>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button
+              type="submit"
+              disabled={isLoading}
+              aria-busy={isLoading}
+              className="mt-2 h-12 w-full bg-amethyst text-base font-semibold text-white hover:bg-amethyst-hover"
+            >
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}
+              {isLoading ? "Criando sua conta..." : "Criar minha conta"}
+            </Button>
+
+            <p className="text-center text-xs text-navy-muted">
+              Ao criar a conta, você concorda com os{" "}
+              <Link href="/termos" className="underline underline-offset-4 hover:text-navy">Termos de Serviço</Link> e a{" "}
+              <Link href="/privacidade" className="underline underline-offset-4 hover:text-navy">Política de Privacidade</Link>.
+            </p>
+          </form>
+        </Form>
+      </div>
+
+      <p className="mt-6 text-center text-sm text-navy-muted">
+        Já tem uma conta?{" "}
+        <Link href="/auth/login" className="font-medium text-amethyst underline-offset-4 hover:underline">
+          Entrar
+        </Link>
+      </p>
     </div>
   )
 }

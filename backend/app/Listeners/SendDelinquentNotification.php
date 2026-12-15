@@ -17,9 +17,11 @@ class SendDelinquentNotification implements ShouldQueue
             return;
         }
 
+        $brand = config('mail.brand.name');
+
         try {
             Mail::raw(
-                "Olá, {$tenant->name}!\n\nSeu acesso ao DistribTec foi bloqueado por inadimplência (7 dias sem pagamento).\n\nPara recuperar o acesso, acesse o painel e atualize seu método de pagamento.\n\nSe já regularizou o pagamento, aguarde até 24h para a atualização automática.",
+                "Olá, {$tenant->name}!\n\nSeu acesso ao {$brand} foi bloqueado por inadimplência (7 dias sem pagamento).\n\nPara recuperar o acesso, acesse o painel e atualize seu método de pagamento.\n\nSe já regularizou o pagamento, aguarde até 24h para a atualização automática.",
                 fn ($m) => $m->to($tenant->email)->subject('Acesso bloqueado - Regularize seu pagamento')
             );
         } catch (\Throwable $e) {

@@ -32,9 +32,9 @@ describe('SubscribeShell', () => {
       '/landing#pricing'
     )
     expect(screen.getByRole('link', { name: /Painel/i })).toHaveAttribute('href', '/dashboard')
-    expect(screen.getByRole('link', { name: /Recursos/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Benefícios/i })).toHaveAttribute(
       'href',
-      '/landing#features'
+      '/#beneficios'
     )
     expect(screen.getByRole('link', { name: /Contato/i })).toHaveAttribute(
       'href',

@@ -52,7 +52,7 @@
 
     <div class="footer">
         <p>Em caso de dúvidas, entre em contato com <strong>{{ $tenantName }}</strong>.</p>
-        <p style="margin:4px 0 0;">Este e-mail foi gerado automaticamente pelo sistema DistribTec.</p>
+        <p style="margin:4px 0 0;">Este e-mail foi gerado automaticamente pelo sistema {{ config('mail.brand.name') }}.</p>
     </div>
 </div>
 </body>

@@ -18,14 +18,14 @@ class TrialActivated extends Notification implements ShouldQueue
 
     public function via(object $notifiable): array
     {
-        return ['mail', 'database'];
+        return ['mail'];
     }
 
     public function toMail(object $notifiable): MailMessage
     {
         $expiresAt = $this->tenant->trial_expires_at?->format('d/m/Y');
         $dashboardUrl = rtrim(config('app.frontend_url', config('app.url')), '/') . '/dashboard';
-        $brand = config('mail.brand.name', 'DistribTec');
+        $brand = config('mail.brand.name');
 
         return (new MailMessage)
             ->subject("Bem-vindo ao {$brand} — seu teste de 7 dias começou")

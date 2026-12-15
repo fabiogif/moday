@@ -38,7 +38,7 @@ Model
 
 Resource
 
-Never bypass this architecture.
+Every module follows this chain; keeping it consistent is what makes the codebase navigable, so don't skip layers.
 
 ---
 
@@ -80,7 +80,7 @@ Definition of Done:
 
 ✓ Design System respected
 
-✓ Graphify updated (per-app + merge-graphs)
+✓ Graphify updated (`graphify update .` no app modificado)
 
 ✓ `docs/specs/audit.md` applied
 

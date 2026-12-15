@@ -84,6 +84,19 @@ Route::get('/health', function () {
     ]);
 });
 
+// Checagem de dependências (DB, Redis, config obrigatória, SMTP) para monitor externo.
+// 503 se qualquer uma falhar. Throttle baixo: o handshake SMTP é caro.
+Route::get('/health/detailed', function (\App\Services\HealthCheckService $health) {
+    $checks = $health->check();
+    $healthy = !in_array(false, $checks, true);
+
+    return response()->json([
+        'status' => $healthy ? 'ok' : 'degraded',
+        'checks' => $checks,
+        'timestamp' => now()->toISOString(),
+    ], $healthy ? 200 : 503);
+})->middleware('throttle:12,1');
+
 // Webhook público do Mercado Pago — legacy (Orders API v1)
 Route::post('/webhooks/mercadopago', [SubscriptionApiController::class, 'webhook'])
     ->middleware('throttle:60,1');
@@ -506,6 +519,10 @@ Route::middleware(['inject.token.cookie:auth_token', 'auth:api', 'tenant.blocked
 
     // Dashboard
     Route::get('/dashboard', [DashboardApiController::class, 'index'])
+        ->middleware(['acl.permission:dashboard.index', 'throttle:read']);
+
+    // Checklist de ativação do restaurante (card do dashboard)
+    Route::get('/onboarding/status', [\App\Http\Controllers\Api\OnboardingApiController::class, 'status'])
         ->middleware(['acl.permission:dashboard.index', 'throttle:read']);
     
     // Dashboard Metrics (Enhanced)

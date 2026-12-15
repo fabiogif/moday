@@ -85,6 +85,11 @@ export function VerifyEmailForm({
     if (autoSendRef.current) return
     if (!user || user.email_verified) return
     autoSendRef.current = true
+    if (searchParams.get("sent") === "1") {
+      // O cadastro acabou de enviar o código: reenviar agora só bate no cooldown (429).
+      setCooldown(60)
+      return
+    }
     ;(async () => {
       setIsResending(true)
       try {
@@ -104,7 +109,7 @@ export function VerifyEmailForm({
         setIsResending(false)
       }
     })()
-  }, [user])
+  }, [user, searchParams])
 
   const onSubmit = async (data: VerifyFormData) => {
     setIsLoading(true)

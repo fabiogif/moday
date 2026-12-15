@@ -1,6 +1,6 @@
 # Protocolo de Engenharia — Moday / Alba Tec
 
-Processo obrigatório para mudanças **Medium** e **High/Critical**.
+Processo para mudanças **Medium** e **High/Critical** (ver §5). Existe porque essas mudanças mexem em auth, tenant, dinheiro ou dados de produção, onde um erro de premissa custa caro: alinhar o plano antes é mais barato que desfazer depois.
 Complementa (não substitui) `docs/specs/audit.md`: este arquivo cobre o **antes** (investigar → plano → aprovação); o audit cobre o **depois** (checklist de fechamento).
 
 Prioridade se houver conflito: `moday.md` → `laravel.md` / `react.md` → `graphify.md` → este protocolo.
@@ -26,30 +26,11 @@ Se documentação e implementação divergirem: reporte a inconsistência e siga
 
 ## 1. Investigar antes de perguntar
 
-Nunca pergunte o que o repositório já responde.
+Não pergunte o que o repositório já responde.
 
-### Graphify primeiro
+### Graphify
 
-Antes de exploração ampla (`Read` / `Grep` / `Glob`):
-
-```bash
-graphify query "<pergunta>"
-graphify path "<A>" "<B>"
-graphify explain "<conceito>"
-```
-
-O `graphify-out/` da raiz é **merge** de `backend_moday`, `moday_frontend` e `moday_mobile`. Nunca `graphify update .` na raiz.
-
-Após alterar código nos apps tocados:
-
-```bash
-graphify update ./backend_moday
-graphify update ./moday_frontend
-graphify update ./moday_mobile
-graphify merge-graphs ./backend_moday/graphify-out/graph.json ./moday_frontend/graphify-out/graph.json ./moday_mobile/graphify-out/graph.json --out graphify-out/graph.json
-```
-
-(Atualize só os apps modificados; sempre rode `merge-graphs` em seguida.)
+Para exploração ampla, `graphify query` / `path` / `explain` a partir de `backend/` ou `frontend/` costuma ser mais barato que `Grep` em massa. Depois de alterar código, `graphify update .` na pasta do app modificado (detalhes em `CLAUDE.md`).
 
 ### Também consultar
 
@@ -97,41 +78,16 @@ Se afetar **auth, ACL, schema, APIs públicas ou vários módulos**: parar após
 
 ---
 
-## 4. Entregar e PARAR (Medium / High)
+## 4. Plano e aprovação (Medium / High)
 
-**Não implementar ainda.** Produzir:
+Antes de implementar, apresente um plano e espere aprovação explícita, sem editar arquivos até lá. O formato é livre; o plano é bom quando o usuário consegue aprovar ou corrigir sem precisar perguntar nada. Normalmente cobre:
 
-### Goal
-Pedido reformulado: objetivos, comportamento esperado, critérios de aceite.
+- **Objetivo e critério de aceite**: o que muda para o usuário e como saber que funcionou.
+- **Riscos**: principalmente auth, tenant, pagamentos, migrations e dados de produção, com a mitigação de cada um.
+- **Plano**: arquivos, migrations, endpoints e testes, com paths reais; como desfazer se der errado (migration down, revert).
+- **Perguntas que bloqueiam**: só as que, respondidas errado, invalidam a solução; cada uma com um default recomendado.
 
-### Complexity Assessment
-Low | Medium | High | Critical — com justificativa breve.
-
-High/Critical no Moday: auth, permissões, pagamentos, migrations destrutivas, multi-tenant amplo, filas/cache de listagem, sync, dados de produção.
-
-### Blocking Questions (0–3)
-Só se a premissa errada invalidar a solução. Cada pergunta com **default recomendado**.  
-Se nada bloquear: `Blocking Questions: **0**`
-
-### Assumptions
-Numeradas, específicas, testáveis. Cobrir dados, falhas, fronteiras de API, estado/tenant, ambiente, fora de escopo, testes a escrever e a omitir.
-
-### Risk Analysis
-Técnico / negócio / migração / performance / segurança — cada um com mitigação.
-
-### Architecture Decision
-Escolhida | alternativa | por que rejeitada. Preferir precedente do módulo.
-
-### Plan
-Arquivos criar/alterar; migrations; endpoints; testes; ordem incremental; paths reais do monorepo.
-
-### Rollback Plan
-Migration down / revert de deploy / compatibilidade de API. Sem inventar feature flag se o projeto não usa.
-
-### Validation Checklist
-Alinhar a `docs/specs/audit.md` e `testing.md`: testes, regressão do módulo, `composer run ci:architecture` se BE, smoke se houver deploy.
-
-**Parar. Esperar aprovação explícita. Sem código e sem editar arquivos até lá.**
+Se houver uma alternativa óbvia que você descartou, diga em uma linha por quê.
 
 ---
 
@@ -141,7 +97,7 @@ Alinhar a `docs/specs/audit.md` e `testing.md`: testes, regressão do módulo, `
 |-------|----------|------|
 | Small | typo, comentário, rename óbvio, ~&lt;20 linhas | Implementar direto |
 | Medium | endpoint no padrão, UI, validação, refactor local | Seção 4 → aprovação → implementar |
-| High/Critical | auth, ACL, plan, payments, migrations, infra, delete em massa, sync | Seção 4 + aprovação obrigatória |
+| High/Critical | auth, ACL, plan, payments, migrations, infra, delete em massa, sync | Seção 4 → aprovação → implementar |
 
 ---
 
@@ -179,7 +135,6 @@ SOLID, DRY, KISS, YAGNI — sem abstração “para o futuro”.
 - Quebrar API pública sem aprovação
 - Secrets no código; `--no-verify`; force push em main/master
 - Commit / push / deploy sem pedido explícito do usuário
-- `graphify update .` na raiz
 - Dead code ou blocos comentados novos
 
 ---
@@ -194,9 +149,9 @@ Só encerre quando:
 4. Tenant / auth / ACL / plan respeitados quando aplicável  
 5. Validação de input ok  
 6. Testes alinhados ao domínio (ou justificativa)  
-7. **`docs/specs/audit.md` percorrido** e desvios bloqueantes corrigidos  
+7. `docs/specs/audit.md` percorrido e desvios bloqueantes corrigidos  
 8. Docs/specs atualizados se o contrato mudou  
-9. Graphify atualizado nos apps tocados + `merge-graphs`  
+9. `graphify update .` rodado nos apps tocados  
 10. Design System respeitado no FE  
 
-O audit **não é opcional** e **não é substituído** por este protocolo.
+Este protocolo cobre o antes; o `audit.md` continua valendo para o fechamento.

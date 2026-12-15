@@ -151,17 +151,38 @@ class OrderRepository extends BaseRepository implements OrderRepositoryInterface
     {
         return $this->entity->with(['client', 'products', 'tenant', 'paymentMethod', 'orderStatus'])
             ->where('tenant_id', $tenantId)
+            // Grupo explícito: um orWhere solto aqui virava `client_id = clients.id OR phone = ?`
+            // e devolvia pedidos de qualquer cliente do tenant (vazamento no acompanhamento público).
             ->whereHas('client', function ($q) use ($cpf, $phone) {
-                if ($cpf) {
-                    $q->where('cpf', $cpf);
-                }
-                if ($phone) {
-                    $q->orWhere('phone', $phone);
-                }
+                $q->where(function ($match) use ($cpf, $phone) {
+                    if ($cpf) {
+                        $match->where('cpf', $cpf);
+                    }
+                    if ($phone) {
+                        $match->orWhereIn('phone', $this->phoneVariants($phone));
+                    }
+                });
             })
             ->orderByDesc('created_at')
             ->limit(10)
             ->get();
+    }
+
+    /**
+     * Telefone em dígitos e na máscara usada por cadastros antigos, ex. "(71) 99198-1871".
+     */
+    private function phoneVariants(string $phone): array
+    {
+        $digits = preg_replace('/\D/', '', $phone);
+        $variants = [$digits];
+
+        if (strlen($digits) === 11) {
+            $variants[] = sprintf('(%s) %s-%s', substr($digits, 0, 2), substr($digits, 2, 5), substr($digits, 7));
+        } elseif (strlen($digits) === 10) {
+            $variants[] = sprintf('(%s) %s-%s', substr($digits, 0, 2), substr($digits, 2, 4), substr($digits, 6));
+        }
+
+        return $variants;
     }
 
     public function archiveOrder(Order $order): Order

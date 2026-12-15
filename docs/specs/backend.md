@@ -1,6 +1,6 @@
 # Backend — especificações atuais
 
-Baseado exclusivamente no código em `backend_moday/`.
+Baseado exclusivamente no código em `backend/`.
 
 ## Stack
 
@@ -121,6 +121,19 @@ Hexagonal parcial:
 - `ListingCacheService` — cache dedicado para endpoints de listagem
 - `CacheInvalidationMiddleware` — invalidação centralizada
 - Invalidar cache no write quando o domínio já usa `CacheService` (ex.: `OrderCreationService` injeta `CacheService`)
+
+## Cadastro progressivo e ativação (contrato desde 2026-12-03)
+
+- `POST /api/register` (`TenantRegisterRequest` → `TenantRegistrationService`): só `name`, `email`, `password` são obrigatórios.
+  - `company_name` opcional — sem ele o service gera o nome provisório único `Restaurante de {nome}` (sufixo ` 2`, ` 3`…); a etapa 2 renomeia e `TenantService::update` regenera o slug.
+  - `company_cnpj` opcional; vazio vira `NULL` (nunca `''`). Informado, segue validado e único.
+  - `password_confirmation` só é validado (`confirmed`) se enviado — payload antigo continua aceito.
+  - `plan_id` opcional — sem ele: plano pago ativo mais barato (trial), ou o gratuito se não houver pago.
+  - `company_name` agora tem `unique:tenants,name` (antes duplicado estourava 500 no banco).
+- `PUT /api/tenant/{uuid}` (`UpdateTenantRequest`): aceita `segment` (`UpdateTenantRequest::SEGMENTS`; legado `geral`) e `settings.onboarding.menu_published_at`; renomear para nome de outro tenant → 422 (`Rule::unique` ignorando o próprio uuid). `TenantResource` expõe `segment`.
+- `GET /api/onboarding/status` (`OnboardingApiController` → `OnboardingService` → `OnboardingRepositoryInterface`, `acl.permission:dashboard.index`): 7 passos calculados de dados reais — `restaurant_info` (segment ≠ `geral`), `first_product`/`categories` (criados/editados > 60s após o tenant, para ignorar os exemplos do `TenantObserver::created`), `menu_published` (marco em `settings.onboarding`), `sales_channels` (`settings.delivery_pickup` ou instância WhatsApp), `first_order_received`, `first_order_completed` (status `Concluído`/`Entregue`, mesmo critério de `OrderService`).
+- Eventos: listeners só via `EventServiceProvider::$listen` — `bootstrap/app.php` usa `withEvents(discover: false)` e o provider anula `configureEmailVerification()` (antes cada listener rodava 2×).
+- Marca nos e-mails: sempre `config('mail.brand.name')`, nunca nome fixo.
 
 ## Rotas
 

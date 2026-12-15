@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Repositories\Contracts\{
     CategoryRepositoryInterface,
+    OnboardingRepositoryInterface,
     ClientRepositoryInterface,
     DeletionGuardRepositoryInterface,
     EvaluationRepositoryInterface,
@@ -28,6 +29,7 @@ use App\Repositories\Contracts\{
 };
 use App\Repositories\{
     CategoryRepository,
+    OnboardingRepository,
     ClientRepository,
     DeletionGuardRepository,
     EvaluationRepository,
@@ -68,6 +70,7 @@ class CoreRepositoryServiceProvider extends ServiceProvider
         // Catálogo / produtos
         $this->app->bind(ProductRepositoryInterface::class, ProductRepository::class);
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
+        $this->app->bind(OnboardingRepositoryInterface::class, OnboardingRepository::class);
 
         // Tenant / planos / usuários / clientes
         $this->app->bind(TenantRepositoryInterface::class, TenantRepository::class);

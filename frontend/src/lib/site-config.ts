@@ -21,9 +21,9 @@ export const SITE_CONTACT = {
   email: COMPANY_EMAILS.contact,
   supportEmail: COMPANY_EMAILS.support,
   pixEmail: COMPANY_EMAILS.pix,
-  whatsappDisplay: '+55 71 99198-1871',
-  whatsappE164: '5571991981871',
-  whatsappUrl: 'https://wa.me/5571991981871',
+  whatsappDisplay: '+55 71 98109-2232',
+  whatsappE164: '5571981092232',
+  whatsappUrl: 'https://wa.me/5571981092232',
   /** Opcional: preencher via env quando o cliente fornecer dados oficiais */
   cnpj: process.env.NEXT_PUBLIC_COMPANY_CNPJ?.trim() || '',
   address: process.env.NEXT_PUBLIC_COMPANY_ADDRESS?.trim() || '',

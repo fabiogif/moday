@@ -73,6 +73,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Integração iFood (OAuth, webhook, polling) — usado via Log::channel('ifood').
+        'ifood' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/ifood.log'),
+            'level' => env('LOG_LEVEL', 'debug'),
+            'days' => env('LOG_DAILY_DAYS', 14),
+            'replace_placeholders' => true,
+        ],
+
         'slack' => [
             'driver' => 'slack',
             'url' => env('LOG_SLACK_WEBHOOK_URL'),

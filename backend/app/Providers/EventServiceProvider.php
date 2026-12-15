@@ -15,10 +15,6 @@ class EventServiceProvider extends ServiceProvider
      * @var array<class-string, array<int, class-string>>
      */
     protected $listen = [
-        Registered::class => [
-            SendEmailVerificationNotification::class,
-        ],
-        
         // Notification Events
         \App\Events\UserCreatedEvent::class => [
             \App\Listeners\SendUserCreatedNotification::class,
@@ -108,5 +104,13 @@ class EventServiceProvider extends ServiceProvider
     public function shouldDiscoverEvents(): bool
     {
         return false;
+    }
+
+    /**
+     * O EventServiceProvider padrão do framework já liga Registered → SendEmailVerificationNotification;
+     * repetir aqui registrava o listener duas vezes.
+     */
+    protected function configureEmailVerification(): void
+    {
     }
 }

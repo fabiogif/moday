@@ -1,3 +1,5 @@
+import { sendGtagEvent } from '@/lib/gtag'
+
 export type LandingCTAEvent =
   | 'cta_hero_click'
   | 'cta_navbar_click'
@@ -18,16 +20,7 @@ type LandingAnalyticsPayload = {
 }
 
 function sendToGA(event: LandingCTAEvent, href?: string) {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID
-  if (!gaId || typeof window === 'undefined') return
-
-  const gtag = (window as Window & { gtag?: (...args: unknown[]) => void }).gtag
-  if (typeof gtag === 'function') {
-    gtag('event', event, {
-      event_category: 'landing',
-      event_label: href,
-    })
-  }
+  sendGtagEvent(event, { event_category: 'landing', event_label: href })
 }
 
 export function trackLandingCTAClick(event: LandingCTAEvent, href?: string, variant?: string) {

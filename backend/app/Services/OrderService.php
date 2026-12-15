@@ -1050,7 +1050,11 @@ readonly class OrderService
     private function openFlowStatusNames(int $tenantId): array
     {
         $canonical = ['Pendente', 'Aceito', 'Preparo', 'Entrega'];
-        $legacy = array_keys(\Database\Seeders\DefaultOrderStatusesSeeder::LEGACY_NAME_MAP);
+        // Só nomes legados que mapeiam para status abertos ('Entregue'/'Concluido' → Concluído são finais)
+        $legacy = array_keys(array_filter(
+            \Database\Seeders\DefaultOrderStatusesSeeder::LEGACY_NAME_MAP,
+            fn (string $to) => in_array($to, $canonical, true)
+        ));
 
         $fromDb = $this->orderStatusRepositoryInterface
             ->getAllByTenant($tenantId, true)
