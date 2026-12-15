@@ -52,19 +52,20 @@ export function RecentCustomers() {
 
   if (loading) {
     return (
-      <Card>
+      <Card className="min-w-0 overflow-hidden">
         <CardHeader>
           <CardTitle>Clientes Recentes</CardTitle>
           <CardDescription>Últimas compras</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-3 px-4 sm:px-6">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="flex items-center gap-3">
-              <Skeleton className="h-9 w-9 rounded-full" />
-              <div className="flex-1 space-y-1.5">
-                <Skeleton className="h-4 w-32" />
-                <Skeleton className="h-3 w-24" />
+            <div key={i} className="flex min-w-0 items-center gap-3">
+              <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <Skeleton className="h-4 w-32 max-w-full" />
+                <Skeleton className="h-3 w-24 max-w-full" />
               </div>
+              <Skeleton className="h-5 w-12 shrink-0" />
             </div>
           ))}
         </CardContent>
@@ -74,7 +75,7 @@ export function RecentCustomers() {
 
   if (error && clientsList.length === 0) {
     return (
-      <Card>
+      <Card className="min-w-0 overflow-hidden">
         <CardHeader>
           <CardTitle>Clientes Recentes</CardTitle>
         </CardHeader>
@@ -91,15 +92,15 @@ export function RecentCustomers() {
   }
 
   return (
-    <Card>
+    <Card className="min-w-0 overflow-hidden">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Users className="h-5 w-5" />
-          Clientes Recentes
+        <CardTitle className="flex min-w-0 items-center gap-2">
+          <Users className="h-5 w-5 shrink-0" />
+          <span className="truncate">Clientes Recentes</span>
         </CardTitle>
         <CardDescription>Últimas compras</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="px-4 sm:px-6">
         {recentClients.length === 0 ? (
           <EmptyState
             icon={Users}
@@ -107,20 +108,23 @@ export function RecentCustomers() {
             size="sm"
           />
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {recentClients.map((client) => (
-              <div key={client.id} className="flex items-center gap-3">
-                <Avatar className="h-9 w-9">
+              <div key={client.id} className="flex min-w-0 items-center gap-3">
+                <Avatar className="h-9 w-9 shrink-0">
                   <AvatarFallback>{getInitials(client.name)}</AvatarFallback>
                 </Avatar>
-                <div className="flex-1 min-w-0">
+                <div className="min-w-0 flex-1">
                   <p className="truncate text-sm font-medium leading-none">{client.name}</p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                  <p className="mt-1 truncate text-xs text-muted-foreground">
                     Última compra: {client.last_order ?? "—"} · {client.total_orders} pedido
                     {client.total_orders === 1 ? "" : "s"}
                   </p>
                 </div>
-                <Badge variant={client.is_active ? "default" : "outline"} className="text-xs">
+                <Badge
+                  variant={client.is_active ? "default" : "outline"}
+                  className="shrink-0 text-xs"
+                >
                   {client.is_active ? "Ativo" : "Inativo"}
                 </Badge>
               </div>
