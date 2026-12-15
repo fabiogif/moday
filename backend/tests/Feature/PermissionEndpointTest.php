@@ -50,6 +50,7 @@ class PermissionEndpointTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
+        $this->grantFullAccess($user, $tenant);
         $headers = $this->authHeadersFor($user);
 
         $response = $this->withHeaders($headers)->postJson('/api/permissions', []);
@@ -67,6 +68,7 @@ class PermissionEndpointTest extends TestCase
     {
         $tenant = Tenant::factory()->create();
         $user = User::factory()->create(['tenant_id' => $tenant->id]);
+        $this->grantFullAccess($user, $tenant);
         $headers = $this->authHeadersFor($user);
 
         $permissionData = [

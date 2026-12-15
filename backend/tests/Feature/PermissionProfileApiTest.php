@@ -37,6 +37,7 @@ class PermissionProfileApiTest extends TestCase
         $tenant = Tenant::factory()->accessible()->create(['is_active' => true]);
         $profile = Profile::factory()->create(['tenant_id' => $tenant->id]);
         $user = User::factory()->create(['tenant_id' => $tenant->id, 'profile_id' => $profile->id]);
+        $this->grantFullAccess($user, $tenant);
 
         $headers = [
             'Authorization' => 'Bearer ' . JWTAuth::fromUser($user),

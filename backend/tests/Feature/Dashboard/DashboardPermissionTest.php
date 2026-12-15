@@ -78,7 +78,13 @@ class DashboardPermissionTest extends TestCase
 
         $this->assertSame([], $this->user->getPermissionsList());
 
-        $this->withHeaders($this->headers)
+        $admin = User::factory()->create(['tenant_id' => $this->tenant->id]);
+        $this->grantFullAccess($admin, $this->tenant);
+
+        $this->withHeaders([
+            'Authorization' => 'Bearer ' . JWTAuth::fromUser($admin),
+            'Accept' => 'application/json',
+        ])
             ->putJson("/api/profile/{$this->profile->id}/permissions/sync", [
                 'permission_ids' => [$permission->id],
             ])
