@@ -22,6 +22,7 @@ import { toast } from "sonner"
 import { showErrorToast } from "@/components/ui/error-toast"
 import { extractValidationErrors } from "@/lib/error-formatter"
 import { cn } from "@/lib/utils"
+import { parseApiDate } from "@/lib/parse-api-date"
 import {
   Card,
   CardContent,
@@ -514,9 +515,8 @@ function ClientOrderHistory({ clientId, onLoadOrder }: { clientId: string; onLoa
         {history.map((order: Order) => {
           const orderId = order.identify || order.uuid || order.id
           const orderTotal = parsePrice(order.total || 0)
-          const orderDate = order.created_at 
-            ? new Date(order.created_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
-            : '--'
+          const orderDate =
+            parseApiDate(order.created_at)?.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) ?? '--'
           return (
             <button
               key={orderId}
@@ -3704,18 +3704,8 @@ const handleClientChange = (value: string) => {
                       const orderId = order.identify || order.uuid || order.id
                       const orderTotal = parsePrice(order.total || 0)
                       const orderStatus = order.status || 'Pendente'
-                      // Formatar data com validação
-                      let orderDate = '--:--'
-                      if (order.created_at) {
-                        try {
-                          const date = new Date(order.created_at)
-                          if (!isNaN(date.getTime())) {
-                            orderDate = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-                          }
-                        } catch (error) {
-
-                        }
-                      }
+                      const orderDate =
+                        parseApiDate(order.created_at)?.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) ?? '--:--'
                       const isActive = editingOrder && (editingOrder.identify === orderId || editingOrder.uuid === orderId || editingOrder.id === order.id)
                       
                       // Verificar se o pedido pertence à mesa selecionada
