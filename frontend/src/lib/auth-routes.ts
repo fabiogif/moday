@@ -7,6 +7,7 @@ const PUBLIC_EXACT = new Set(['/', '/login', '/auth/login'])
 
 const PUBLIC_PREFIXES = [
   '/landing',
+  '/funcionalidades',
   '/plans',
   '/store/',
   '/demo/',
