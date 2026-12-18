@@ -5,6 +5,7 @@ import { HeroSection } from './components/hero-section'
 import { BenefitsSection } from './components/benefits-section'
 import { PricingSection } from './components/pricing-section'
 import { GuaranteeSection } from './components/guarantee-section'
+import { SecuritySection } from './components/security-section'
 import { CTASection } from './components/cta-section'
 import { FloatingCTABar } from './components/floating-cta-bar'
 import { LandingFooter } from './components/footer'
@@ -32,6 +33,7 @@ export function LandingPageContent() {
         <BenefitsSection />
         <PricingSection />
         <GuaranteeSection />
+        <SecuritySection />
         <FaqSection />
         <CTASection />
       </main>

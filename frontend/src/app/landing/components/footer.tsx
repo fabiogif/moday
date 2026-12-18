@@ -4,6 +4,7 @@ import { SITE_CONTACT } from '@/lib/site-config'
 
 const footerLinks = [
   { name: 'Planos', href: '/#pricing' },
+  { name: 'Segurança', href: '/#seguranca' },
   { name: 'Perguntas frequentes', href: '/#faq' },
   { name: 'Contato', href: '/#contact' },
   { name: 'Blog', href: '/blog' },
