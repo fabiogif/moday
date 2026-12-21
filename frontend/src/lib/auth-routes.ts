@@ -3,10 +3,15 @@
  * Demais caminhos exigem login e redirecionam para /login.
  */
 
-const PUBLIC_EXACT = new Set(['/', '/login', '/auth/login'])
+const PUBLIC_EXACT = new Set(['/', '/login', '/auth/login', '/sitemap.xml', '/robots.txt'])
 
 const PUBLIC_PREFIXES = [
   '/landing',
+  '/funcionalidades',
+  '/blog',
+  '/sobre',
+  '/privacidade',
+  '/termos',
   '/plans',
   '/store/',
   '/demo/',

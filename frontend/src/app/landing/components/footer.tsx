@@ -3,7 +3,9 @@ import { AlbaTecLogo, LANDING_FOOTER_BRAND_ICON_SIZE } from '@/components/albate
 import { SITE_CONTACT } from '@/lib/site-config'
 
 const footerLinks = [
+  { name: 'Funcionalidades', href: '/funcionalidades' },
   { name: 'Planos', href: '/#pricing' },
+  { name: 'Segurança', href: '/#seguranca' },
   { name: 'Perguntas frequentes', href: '/#faq' },
   { name: 'Contato', href: '/#contact' },
   { name: 'Blog', href: '/blog' },

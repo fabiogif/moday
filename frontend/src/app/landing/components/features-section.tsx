@@ -155,6 +155,9 @@ export function FeaturesSection() {
                   <a href="#contact">Falar com Vendas</a>
                 </Button>
               </div>
+              <Link href="/funcionalidades" className="mt-4 inline-flex text-sm font-medium text-navy underline-offset-4 hover:underline">
+                Ver todas as funcionalidades →
+              </Link>
             </div>
           </div>
         </div>
