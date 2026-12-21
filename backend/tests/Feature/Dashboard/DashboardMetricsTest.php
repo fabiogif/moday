@@ -6,7 +6,6 @@ use App\Models\Client;
 use App\Models\Order;
 use App\Models\Plan;
 use App\Models\Product;
-use App\Models\SaleOrder;
 use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -230,23 +229,30 @@ class DashboardMetricsTest extends TestCase
     }
 
     /**
-     * Regressão: /api/dashboard/metrics lia o model `Order` (quadro Kanban,
-     * só populado por pedidos vindos da loja pública), não `SaleOrder`
-     * (pedido de venda B2B oficial, criado pelo painel/app de campo). Um
-     * pedido criado fora da loja pública nunca aparecia nos indicadores.
+     * Regressão: o greeting e os KPIs do mês liam `SaleOrder`. Pedidos do
+     * PDV/Kanban/cardápio ficam em `orders` e o painel zerava mesmo com venda.
      */
     #[Test]
-    public function metricas_do_dashboard_refletem_pedidos_de_venda_do_mes()
+    public function metricas_do_dashboard_refletem_pedidos_do_mes()
     {
-        SaleOrder::factory()->entregue()->create([
-            'tenant_id'  => $this->tenant->id,
-            'ordered_at' => now(),
-            'total'      => 100,
+        $client = Client::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'is_active' => true,
         ]);
-        SaleOrder::factory()->entregue()->create([
-            'tenant_id'  => $this->tenant->id,
-            'ordered_at' => now(),
-            'total'      => 50,
+
+        Order::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'client_id' => $client->id,
+            'status' => 'Entregue',
+            'total' => 100,
+            'created_at' => now(),
+        ]);
+        Order::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'client_id' => $client->id,
+            'status' => 'Em Preparo',
+            'total' => 50,
+            'created_at' => now(),
         ]);
 
         $response = $this->withHeaders([
@@ -257,6 +263,7 @@ class DashboardMetricsTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonPath('data.total_orders.value', 2)
             ->assertJsonPath('data.total_revenue.value', 150)
+            ->assertJsonPath('data.active_clients.value', 1)
             ->assertJsonStructure([
                 'data' => [
                     'conversion_rate' => ['value', 'formatted', 'growth'],
@@ -265,21 +272,19 @@ class DashboardMetricsTest extends TestCase
     }
 
     #[Test]
-    public function metricas_do_dashboard_ignoram_orcamento_e_cancelado()
+    public function metricas_do_dashboard_ignoram_pedido_cancelado()
     {
-        SaleOrder::factory()->create([
-            'tenant_id'  => $this->tenant->id,
-            'status'     => 'orcamento',
-            'ordered_at' => now(),
+        Order::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'status' => 'Cancelado',
+            'total' => 80,
+            'created_at' => now(),
         ]);
-        SaleOrder::factory()->cancelado()->create([
-            'tenant_id'  => $this->tenant->id,
-            'ordered_at' => now(),
-        ]);
-        SaleOrder::factory()->entregue()->create([
-            'tenant_id'  => $this->tenant->id,
-            'ordered_at' => now(),
-            'total'      => 200,
+        Order::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'status' => 'Entregue',
+            'total' => 200,
+            'created_at' => now(),
         ]);
 
         $response = $this->withHeaders([
@@ -295,18 +300,20 @@ class DashboardMetricsTest extends TestCase
     #[Test]
     public function metricas_do_dashboard_sao_isoladas_por_tenant()
     {
-        SaleOrder::factory()->entregue()->create([
-            'tenant_id'  => $this->tenant->id,
-            'ordered_at' => now(),
-            'total'      => 300,
+        Order::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'status' => 'Entregue',
+            'total' => 300,
+            'created_at' => now(),
         ]);
 
         $plan = Plan::factory()->create();
         $otherTenant = Tenant::factory()->create(['plan_id' => $plan->id]);
-        SaleOrder::factory()->entregue()->create([
-            'tenant_id'  => $otherTenant->id,
-            'ordered_at' => now(),
-            'total'      => 999,
+        Order::factory()->create([
+            'tenant_id' => $otherTenant->id,
+            'status' => 'Entregue',
+            'total' => 999,
+            'created_at' => now(),
         ]);
 
         $response = $this->withHeaders([
@@ -317,6 +324,46 @@ class DashboardMetricsTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonPath('data.total_orders.value', 1)
             ->assertJsonPath('data.total_revenue.value', 300);
+    }
+
+    #[Test]
+    public function transacoes_recentes_e_produtos_mais_vendidos_usam_pedidos_do_restaurante()
+    {
+        $client = Client::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Cliente Painel',
+        ]);
+        $product = Product::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'name' => 'Prato do dia',
+            'price' => 25,
+        ]);
+        $order = Order::factory()->create([
+            'tenant_id' => $this->tenant->id,
+            'client_id' => $client->id,
+            'identify' => 'PEDREAL1',
+            'status' => 'Entregue',
+            'total' => 50,
+            'created_at' => now(),
+        ]);
+        $order->products()->attach($product->id, ['qty' => 2, 'price' => 25]);
+
+        $headers = [
+            'Authorization' => 'Bearer ' . $this->token,
+            'Accept' => 'application/json',
+        ];
+
+        $this->withHeaders($headers)
+            ->getJson('/api/dashboard/recent-transactions')
+            ->assertStatus(200)
+            ->assertJsonPath('data.transactions.0.identify', 'PEDREAL1')
+            ->assertJsonPath('data.transactions.0.client.name', 'Cliente Painel');
+
+        $this->withHeaders($headers)
+            ->getJson('/api/dashboard/top-products')
+            ->assertStatus(200)
+            ->assertJsonPath('data.products.0.name', 'Prato do dia')
+            ->assertJsonPath('data.products.0.total_quantity', 2);
     }
 
     #[Test]

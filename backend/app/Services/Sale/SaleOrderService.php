@@ -35,8 +35,8 @@ class SaleOrderService
     ) {}
 
     /**
-     * Sale orders alimentam os indicadores/dashboard (DashboardRepository lê
-     * SaleOrder), então toda escrita precisa invalidar os dois caches.
+     * Escrita de pedido de venda invalida o cache da listagem B2B.
+     * O dashboard do restaurante lê `Order`; a invalidação extra é inócua.
      */
     private function invalidateCaches(int $tenantId): void
     {
