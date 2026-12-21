@@ -597,6 +597,10 @@ export const endpoints = {
   onboarding: {
     status: '/api/onboarding/status',
   },
+
+  dashboard: {
+    goals: '/api/dashboard/goals',
+  },
   
   // Relatórios
   reports: {

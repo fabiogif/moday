@@ -29,6 +29,7 @@ use App\Http\Controllers\{Api\Auth\AuthClientController,
     Api\UserStatsApiController,
     Api\PaymentMethodApiController,
     Api\DashboardApiController,
+    Api\DashboardGoalApiController,
     Api\DashboardMetricsController,
     Api\SalesPerformanceController,
     Api\CsrfTokenController,
@@ -534,6 +535,8 @@ Route::middleware(['inject.token.cookie:auth_token', 'auth:api', 'tenant.blocked
         Route::get('/profit', [DashboardMetricsController::class, 'getProfit'])->middleware('throttle:read');
         Route::get('/realtime-updates', [DashboardMetricsController::class, 'getRealtimeUpdates'])->middleware('throttle:read');
         Route::post('/clear-cache', [DashboardMetricsController::class, 'clearCache'])->middleware('throttle:write');
+        Route::get('/goals', [DashboardGoalApiController::class, 'show'])->middleware('throttle:read');
+        Route::put('/goals', [DashboardGoalApiController::class, 'upsert'])->middleware('throttle:critical');
     });
 
     // Sales Performance (Desempenho/Vendas)

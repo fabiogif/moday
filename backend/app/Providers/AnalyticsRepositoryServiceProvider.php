@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Repositories\Contracts\{
+    DashboardGoalRepositoryInterface,
     DashboardRepositoryInterface,
     SalesPerformanceRepositoryInterface,
     ProductUsageRepositoryInterface,
     OrderUsageRepositoryInterface
 };
 use App\Repositories\{
+    DashboardGoalRepository,
     DashboardRepository,
     SalesPerformanceRepository,
     ProductUsageRepository,
@@ -27,6 +29,7 @@ class AnalyticsRepositoryServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(DashboardRepositoryInterface::class, DashboardRepository::class);
+        $this->app->bind(DashboardGoalRepositoryInterface::class, DashboardGoalRepository::class);
         $this->app->bind(SalesPerformanceRepositoryInterface::class, SalesPerformanceRepository::class);
 
         // Helpers de contagem/uso (limites de plano, etc.)
