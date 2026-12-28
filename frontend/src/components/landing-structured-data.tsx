@@ -1,13 +1,16 @@
+import type { LandingPlan } from '@/lib/landing-plans'
 import { buildLandingJsonLd } from '@/lib/landing-seo'
 
 type LandingStructuredDataProps = {
   canonicalPath?: string
+  plans?: LandingPlan[]
 }
 
 export function LandingStructuredData({
   canonicalPath = '/',
+  plans,
 }: LandingStructuredDataProps) {
-  const schemas = buildLandingJsonLd(canonicalPath)
+  const schemas = buildLandingJsonLd(canonicalPath, plans)
 
   return (
     <>

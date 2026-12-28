@@ -110,27 +110,20 @@ export default function SobrePage() {
             {SITE_CONTACT.cnpj ? <li>CNPJ: {SITE_CONTACT.cnpj}</li> : null}
             {SITE_CONTACT.address ? <li>Endereço: {SITE_CONTACT.address}</li> : null}
           </ul>
-          {!SITE_CONTACT.cnpj && (
-            <p className="mt-4 text-xs text-zinc-400">
-              CNPJ e endereço comercial podem ser publicados via variáveis de ambiente quando
-              confirmados oficialmente.
-            </p>
-          )}
         </section>
 
         <section className="mt-10 rounded-xl border border-zinc-200 bg-white p-6">
-          <h2 className="text-xl font-semibold mb-3">Parcerias e backlinks</h2>
+          <h2 className="text-xl font-semibold mb-3">Parcerias</h2>
           <p className="text-sm text-zinc-600 leading-relaxed mb-3">
-            Buscamos menções e parcerias com associações de bares e restaurantes, blogs de food
-            service, contabilidades especializadas em food e marketplaces de software (GetApp,
-            Capterra). Cases, guest posts e materiais gratuitos (checklists) são bem-vindos.
+            Conversamos com associações de bares e restaurantes, blogs de food service e
+            contabilidades especializadas em alimentação.
           </p>
           <p className="text-sm text-zinc-600">
             Fale com{' '}
             <a className="text-zinc-900 underline" href={`mailto:${SITE_CONTACT.email}`}>
               {SITE_CONTACT.email}
             </a>{' '}
-            com o assunto “Parceria / Conteúdo”.
+            com o assunto “Parceria”.
           </p>
         </section>
 

@@ -4,8 +4,26 @@ export type LandingFaqItem = {
   answer: string
 }
 
-// Curto de propósito: só objeções de compra. O schema FAQPage (landing-seo.ts) usa esta mesma lista.
+// Curto de propósito: o que é, para quem serve e objeções de compra. O schema FAQPage (landing-seo.ts) usa esta mesma lista.
 export const LANDING_FAQ_ITEMS: LandingFaqItem[] = [
+  {
+    id: 'o-que-e',
+    question: 'O que é o Alba Tec?',
+    answer:
+      'O Alba Tec é um sistema de gestão para restaurantes em nuvem. Ele reúne PDV, cardápio digital com QR Code, controle de mesas, estoque, financeiro e relatórios em um só lugar, com acesso pelo navegador e por um app para celular.',
+  },
+  {
+    id: 'para-quem',
+    question: 'Para quais tipos de negócio o sistema serve?',
+    answer:
+      'Para restaurantes, lanchonetes, pizzarias, hamburguerias, bares, cafeterias e operações só de delivery (dark kitchen). O mesmo sistema atende salão, balcão e entrega.',
+  },
+  {
+    id: 'ifood-whatsapp',
+    question: 'O sistema integra com iFood e WhatsApp?',
+    answer:
+      'Sim. Pedidos do iFood aparecem no mesmo quadro dos pedidos de balcão, mesa e cardápio digital. O link do cardápio pode ser enviado pelo WhatsApp, e o cliente é avisado por lá a cada etapa do pedido. Os recursos incluídos em cada plano estão na seção de planos.',
+  },
   {
     id: 'preco',
     question: 'Quanto custa o sistema de gestão para restaurantes?',

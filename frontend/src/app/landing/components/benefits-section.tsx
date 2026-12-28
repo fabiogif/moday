@@ -63,7 +63,7 @@ export function BenefitsSection() {
           ))}
         </div>
 
-        <div className="text-center">
+        <div className="flex flex-col items-center gap-4">
           <Button
             size="lg"
             className="bg-amethyst text-white hover:bg-amethyst-hover rounded-md h-12 px-8 text-base font-semibold"
@@ -74,6 +74,12 @@ export function BenefitsSection() {
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
           </Button>
+          <Link
+            href="/funcionalidades"
+            className="text-sm font-medium text-navy underline-offset-4 hover:underline"
+          >
+            Ver todas as funcionalidades do sistema
+          </Link>
         </div>
       </div>
     </section>

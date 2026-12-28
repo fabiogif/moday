@@ -1,4 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
+import { STATIC_PLANS } from '@/lib/landing-plans'
 import { PricingSection } from '../components/pricing-section'
 import ApiClient from '@/lib/api-client'
 
@@ -114,5 +116,10 @@ describe('PricingSection', () => {
       expect(screen.getAllByText(/Iniciar teste grátis/i).length).toBeGreaterThanOrEqual(2)
     })
   })
-})
 
+  it('deve trazer os planos no HTML do servidor quando recebidos por prop', () => {
+    const html = renderToString(<PricingSection initialPlans={STATIC_PLANS} />)
+    expect(html).not.toMatch(/Carregando planos/)
+    STATIC_PLANS.forEach((plan) => expect(html).toContain(plan.name))
+  })
+})

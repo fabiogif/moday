@@ -78,6 +78,12 @@ Admin: `admin-api-client.ts` (`adminApi`, chama `/api/admin{endpoint}`) + `admin
 - Admin: fluxo isolado (`AdminAuthProvider`, `admin-token`), sem middleware Next — proteção só client-side
 - Loja Pública: `ClientAuthProvider` (`src/contexts/client-auth-context.tsx`) com sessão isolada por loja (`localStorage['client-token:${slug}']`), impedindo vazamento de login entre tenants
 
+## Landing e buscadores
+
+- O conteúdo da landing precisa estar no HTML do servidor, porque parte dos robôs de busca e de IA não executa JavaScript. Não usar `useSearchParams` no hero (tira o `h1` do HTML) nem carregar planos só no cliente.
+- Planos: `lib/landing-plans.ts` (`getLandingPlans`, com `STATIC_PLANS` como reserva) alimenta a seção de preços e as ofertas do JSON-LD; a home é regerada a cada hora (`revalidate`).
+- FAQ: `AccordionContent forceMount`, com a resposta oculta por CSS enquanto o item está fechado.
+
 ## Cadastro e ativação
 
 - Etapa 1 `src/app/auth/register` — nome, e-mail, senha (mín. `PASSWORD_MIN_LENGTH`), sem confirmação de senha, CNPJ ou plano; `?plan=` da landing é repassado. Sucesso → `/auth/verify-email?next=/onboarding/setup&sent=1` (`sent=1` evita o reenvio automático que batia no cooldown 429).

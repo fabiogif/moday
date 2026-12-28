@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { LANDING_FAQ_ITEMS } from '@/lib/landing-faq'
+import { buildPlanOffersJsonLd, STATIC_PLANS, type LandingPlan } from '@/lib/landing-plans'
 import {
   LANDING_TITLE,
   SITE_CONTACT,
@@ -84,7 +85,7 @@ export function buildLandingMetadata(canonicalPath = '/'): Metadata {
   }
 }
 
-export function buildLandingJsonLd(canonicalPath = '/') {
+export function buildLandingJsonLd(canonicalPath = '/', plans: LandingPlan[] = STATIC_PLANS) {
   const pageUrl = `${SITE_URL}${canonicalPath}`
 
   const organization: Record<string, unknown> = {
@@ -168,14 +169,7 @@ export function buildLandingJsonLd(canonicalPath = '/') {
       url: pageUrl,
       description: SITE_DESCRIPTION,
       image: `${SITE_URL}${LANDING_OG_IMAGE}`,
-      offers: {
-        '@type': 'AggregateOffer',
-        lowPrice: '0',
-        highPrice: '99.90',
-        priceCurrency: 'BRL',
-        offerCount: '3',
-        description: 'Plano gratuito e planos pagos com teste de 7 dias',
-      },
+      offers: buildPlanOffersJsonLd(plans, `${pageUrl}#pricing`),
       featureList: [
         'PDV touch-first',
         'Cardápio digital',

@@ -1,12 +1,12 @@
 "use client"
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { useSearchParams } from 'next/navigation'
 import { ArrowRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { TRIAL_CTA_LABEL, TRIAL_MICRO_COPY } from '@/lib/landing-copy'
 import {
+  LANDING_HEADLINE_VARIANTS,
   getVariantFromQuery,
   persistLandingVariant,
   resolveLandingVariant,
@@ -15,14 +15,17 @@ import { useLandingCTAClick } from '@/hooks/use-landing-cta-click'
 import { HeroProductAnimation } from './hero-product-animation'
 
 export function HeroSection() {
-  const searchParams = useSearchParams()
-  const variant = resolveLandingVariant(searchParams)
+  // A variante A sai no HTML do servidor (useSearchParams tiraria o h1 do HTML inicial);
+  // a variante da URL ou do cookie é aplicada depois da hidratação.
+  const [variant, setVariant] = useState(LANDING_HEADLINE_VARIANTS.a)
   const trackCTA = useLandingCTAClick('cta_hero_click', variant.id)
 
   useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search)
+    setVariant(resolveLandingVariant(searchParams))
     const queryVariant = getVariantFromQuery(searchParams)
     if (queryVariant) persistLandingVariant(queryVariant)
-  }, [searchParams])
+  }, [])
 
   return (
     <section
@@ -35,15 +38,15 @@ export function HeroSection() {
 
           {/* Left column */}
           <div>
-            <div className="flex items-center gap-2.5 mb-6">
-              <span className="w-7 h-px bg-navy flex-shrink-0" />
-              <p className="text-[11px] uppercase tracking-[0.22em] text-navy-muted font-medium">
-                Alba Tec · Sistema para Restaurantes
-              </p>
-            </div>
-
-            <h1 className="mb-5 text-4xl sm:text-5xl lg:text-5xl xl:text-[3.4rem] font-bold tracking-tight leading-[1.08] text-navy text-balance">
-              {variant.title}
+            {/* O termo de busca fica dentro do h1, com a aparência de linha de apoio. */}
+            <h1 className="mb-5 text-navy">
+              <span className="flex items-center gap-2.5 mb-6 text-[11px] uppercase tracking-[0.22em] text-navy-muted font-medium">
+                <span className="w-7 h-px bg-navy flex-shrink-0" aria-hidden="true" />
+                Alba Tec · Sistema de gestão para restaurantes
+              </span>{' '}
+              <span className="block text-4xl sm:text-5xl lg:text-5xl xl:text-[3.4rem] font-bold tracking-tight leading-[1.08] text-balance">
+                {variant.title}
+              </span>
             </h1>
 
             <p className="mb-7 max-w-lg text-lg text-navy-muted leading-relaxed">

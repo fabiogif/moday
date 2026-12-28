@@ -10,105 +10,29 @@ import { cn } from '@/lib/utils'
 import { TRIAL_DAYS } from '@/lib/subscription'
 import { trackLandingCTAClick } from '@/lib/landing-analytics'
 import { PlanFeaturesList } from '@/components/plan-features-list'
-import type { PublicPlanFeatures } from '@/lib/plan-features'
+import { normalizePlan, STATIC_PLANS, type LandingPlan } from '@/lib/landing-plans'
 
-interface Plan extends PublicPlanFeatures {
-  id: number
-  name: string
-  url: string
-  price: number | string
-  description: string | null
+type PricingSectionProps = {
+  /** Planos já resolvidos no servidor: entram no HTML inicial, visível a buscadores que não rodam JS. */
+  initialPlans?: LandingPlan[]
 }
 
-const STATIC_PLANS: Plan[] = [
-  {
-    id: 1,
-    name: 'Grátis',
-    url: 'gratis',
-    price: 0,
-    description: 'Perfeito para testar o sistema',
-    max_users: 1,
-    max_products: 50,
-    max_orders_per_month: 30,
-    has_marketing: false,
-    has_order_completion_email: false,
-    has_reports: false,
-    details: [
-      { id: 1, name: 'Painel administrativo básico', plan_id: 1 },
-      { id: 2, name: 'Cardápio digital', plan_id: 1 },
-    ],
-  },
-  {
-    id: 2,
-    name: 'Básico',
-    url: 'basico',
-    price: 49.9,
-    description: 'Perfeito para pequenos negócios começando',
-    max_users: 5,
-    max_products: 100,
-    max_orders_per_month: 100,
-    has_marketing: true,
-    has_order_completion_email: true,
-    has_reports: true,
-    details: [
-      { id: 3, name: 'Painel administrativo completo', plan_id: 2 },
-      { id: 4, name: 'Cardápio digital personalizado', plan_id: 2 },
-      { id: 5, name: 'Suporte por e-mail', plan_id: 2 },
-    ],
-  },
-  {
-    id: 3,
-    name: 'Premium',
-    url: 'premium',
-    price: 99.9,
-    description: 'Solução completa para grandes operações',
-    max_users: null,
-    max_products: null,
-    max_orders_per_month: null,
-    has_marketing: true,
-    has_order_completion_email: true,
-    has_reports: true,
-    details: [
-      { id: 6, name: 'Suporte prioritário via WhatsApp', plan_id: 3 },
-      { id: 7, name: 'Múltiplos usuários e permissões', plan_id: 3 },
-      { id: 8, name: 'Integrações com delivery', plan_id: 3 },
-      { id: 9, name: 'Personalização completa da marca', plan_id: 3 },
-      { id: 10, name: 'Relatórios avançados e exportação', plan_id: 3 },
-      { id: 11, name: 'Controle de estoque inteligente', plan_id: 3 },
-    ],
-  },
-]
-
-function normalizePlan(plan: Plan): Plan {
-  return {
-    ...plan,
-    price: typeof plan.price === 'string' ? parseFloat(plan.price) : plan.price,
-    max_users: plan.max_users ?? null,
-    max_products: plan.max_products ?? null,
-    max_orders_per_month: plan.max_orders_per_month ?? null,
-    has_marketing: Boolean(plan.has_marketing),
-    has_order_completion_email: Boolean(plan.has_order_completion_email),
-    has_reports: Boolean(plan.has_reports),
-    details: plan.details ?? [],
-  }
-}
-
-export function PricingSection() {
+export function PricingSection({ initialPlans }: PricingSectionProps) {
   const router = useRouter()
   const [isYearly, setIsYearly] = useState(false)
-  const [plans, setPlans] = useState<Plan[]>([])
-  const [loading, setLoading] = useState(true)
+  const [plans, setPlans] = useState<LandingPlan[]>(initialPlans ?? [])
+  const [loading, setLoading] = useState(!initialPlans)
 
   useEffect(() => {
     const fetchPlans = async () => {
       try {
-        const response = await ApiClient.get<Plan[]>('/api/public/plans')
+        const response = await ApiClient.get<LandingPlan[]>('/api/public/plans')
         if (response?.data) {
           const rawPlans = Array.isArray(response.data) ? response.data : []
           setPlans(rawPlans.map(normalizePlan))
         }
       } catch {
-        setPlans(STATIC_PLANS)
+        setPlans((current) => (current.length > 0 ? current : STATIC_PLANS))
       } finally {
         setLoading(false)
       }

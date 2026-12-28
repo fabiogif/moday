@@ -42,7 +42,8 @@ const FaqSection = () => {
                     </span>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="px-4 pb-4 pt-3 text-sm text-navy-muted leading-relaxed">
+                {/* forceMount: a resposta vai no HTML inicial, mesmo com o item fechado. */}
+                <AccordionContent forceMount className="[[data-state=closed]>&]:hidden px-4 pb-4 pt-3 text-sm text-navy-muted leading-relaxed">
                   {item.answer}
                 </AccordionContent>
               </AccordionItem>

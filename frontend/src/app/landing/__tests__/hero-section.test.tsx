@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { HeroSection } from '../components/hero-section'
 import { TRIAL_CTA_LABEL, TRIAL_MICRO_COPY } from '@/lib/landing-copy'
+import { LANDING_HEADLINE_VARIANTS } from '@/lib/landing-variants'
 
 jest.mock('next/link', () => {
   return ({ children, href }: { children: React.ReactNode; href: string }) => {
@@ -13,10 +15,6 @@ jest.mock('next/image', () => {
     return <img src={src} alt={alt} />
   }
 })
-
-jest.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(),
-}))
 
 describe('HeroSection', () => {
   it('deve renderizar o título principal com proposta de valor', () => {
@@ -48,5 +46,18 @@ describe('HeroSection', () => {
     expect(screen.getByText('Pedidos em tempo real')).toBeInTheDocument()
     expect(screen.getByText('Saldo do mês')).toBeInTheDocument()
     expect(screen.getByText('#2848 confirmado')).toBeInTheDocument()
+  })
+
+  it('deve trazer o h1 no HTML do servidor, para buscadores que não executam JavaScript', () => {
+    const html = renderToString(<HeroSection />)
+    expect(html).toMatch(/<h1[^>]*>[\s\S]*Sistema de gestão para restaurantes[\s\S]*<\/h1>/)
+  })
+
+  it('deve aplicar a variante da URL depois da montagem', () => {
+    window.history.replaceState(null, '', '/?v=b')
+    render(<HeroSection />)
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(LANDING_HEADLINE_VARIANTS.b.title)
+    window.history.replaceState(null, '', '/')
+    document.cookie = 'landing_variant=; path=/; max-age=0'
   })
 })
